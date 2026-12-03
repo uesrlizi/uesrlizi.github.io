@@ -90,11 +90,12 @@ function detailHTML(w, lang) {
     `<img src="${esc(s)}" alt="${esc(title)} screenshot" loading="lazy">`).join('');
 
   const L = w.links || {};
+  /* 试玩放首位：能玩的是主行动，平台页与源码退后 */
   const linkDefs = [
+    ['demo', i18n.t('detail.demo')],
     ['itch', i18n.t('detail.itch')],
     ['steam', i18n.t('detail.steam')],
     ['github', i18n.t('detail.github')],
-    ['demo', i18n.t('detail.demo')],
   ];
   const linkBtns = linkDefs.filter(([k]) => L[k])
     .map(([k, label]) => `<a class="btn" href="${esc(L[k])}" target="_blank" rel="noopener">${esc(label)}</a>`).join('');
