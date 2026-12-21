@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剑与缘 · 制作详解 · 李璟涵</title>
+  <meta name="description" content="剑与缘两部曲的资产生产线：实拍转风格、去头参考图差分矩阵、规程与验收闸。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f13'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' stroke='%235eead4' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=9">
+  <style>
+    /* 剑与缘 制作详解 —— 沿用站点暗室卡桌语言，页面级样式只管本页排版 */
+    .sb { max-width: 860px; margin: 0 auto; }
+    .sb section { margin: 56px 0; }
+    .sb h2 {
+      margin: 0 0 20px;
+      font-size: 21px;
+      letter-spacing: 0.02em;
+    }
+    .sb h2 .idx {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--pg);
+      margin-right: 12px;
+      font-weight: normal;
+    }
+    .sb .lead { color: var(--muted); font-size: 16px; line-height: 1.75; margin: 14px 0 0; }
+    .sb .rows { border-top: 1px solid var(--border); }
+    .sb .row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+    .sb .row .k { color: var(--pg); font-family: var(--font-mono); font-size: 13px; padding-top: 2px; }
+    .sb .row .v { color: var(--text); line-height: 1.7; }
+    .sb .row .v em { font-style: normal; color: var(--muted); }
+    .sb figure { margin: 22px 0; }
+    .sb figcaption, .sb .figcaption {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .sb .frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    /* 前后对比滑块 */
+    .ba { position: relative; user-select: none; touch-action: none; cursor: ew-resize; }
+    .ba img { display: block; width: 100%; height: auto; }
+    .ba .after {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .ba .after img { position: absolute; inset: 0; height: 100%; }
+    .ba .bar {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: var(--pg); left: 50%;
+      box-shadow: 0 0 14px rgba(0,0,0,0.5);
+    }
+    .ba .grip {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface); border: 1.5px solid var(--pg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--pg); font-size: 13px; font-family: var(--font-mono);
+      cursor: ew-resize;
+    }
+    .ba .tag {
+      position: absolute; top: 12px;
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--text); background: rgba(10,11,16,0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 3px 9px;
+      pointer-events: none;
+    }
+    .ba .tag.l { left: 12px; }
+    .ba .tag.r { right: 12px; }
+
+    /* 差分矩阵 */
+    .mx { margin-top: 26px; display: grid; gap: 26px; }
+    @media (min-width: 720px) { .mx { grid-template-columns: 1fr 1fr; } }
+    .mx .char {
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); padding: 16px 16px 18px;
+    }
+    .mx .char h3 { margin: 0; font-size: 15px; }
+    .mx .char h3 .mono { color: var(--muted); font-size: 12px; margin-left: 8px; font-weight: normal; }
+    .mx .grp { margin-top: 14px; }
+    .mx .grp .gh {
+      font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+      display: flex; gap: 8px; align-items: baseline;
+    }
+    .mx .cells {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+    }
+    .mx .cell {
+      width: 62px; height: 92px;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface-2);
+      display: flex; align-items: flex-end; justify-content: center;
+      overflow: hidden;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .mx .cell img {
+      width: 100%; height: 100%; object-fit: contain;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition-delay: var(--d, 0ms);
+    }
+    .mx.in .cell img { opacity: 1; transform: none; }
+    .mx .cell:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pg) 55%, transparent); }
+
+    /* 续作新角色差分条 */
+    .j2sp { display: flex; gap: 8px; justify-content: space-between; }
+    .j2sp img {
+      width: calc(16.66% - 7px); height: auto;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition-delay: var(--d, 0ms);
+    }
+    .in .j2sp img, .j2sp.in img { opacity: 1; transform: none; }
+
+    /* 进场 */
+    .rv { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .rv.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .rv, .mx .cell img, .j2sp img { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+    @media (max-width: 640px) {
+      .sb .row { grid-template-columns: 1fr; gap: 4px; padding: 11px 0; }
+    }
+  </style>
+</head>
+<body data-page="detail" data-accent="violet">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="../index.html"><img class="logo-avatar" src="../img/avatar.jpg" alt=""><span data-i18n="site.name">李璟涵</span></a>
+      <span class="push"></span>
+      <a class="back-top mono" href="../archive.html" data-i18n="detail.backList">← 返回列表</a>
+      <button id="lang-toggle" class="lang-toggle mono" type="button" onclick="i18n.toggle()">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail sb">
+
+      <h1 data-i18n="sb.hero.title">剑与缘 · 制作详解</h1>
+      <p class="meta mono"><span data-i18n="sb.hero.meta">视觉小说 · 2026-11 · 独立开发，指挥 AI</span></p>
+      <p class="lead" data-i18n="sb.hero.lead">社团生活视觉小说两部曲：剑道部与兵击部两位看板娘。程序、剧本、美术，AI 生产，我定规约、守验收。这页拆资产生产线。</p>
+      <div class="detail-links">
+        <a class="btn" href="https://hema-kendo-galgame-z635.zai.site/" target="_blank" rel="noopener" data-i18n="sb.btn.demo1">试玩 · 剑与缘 ▸</a>
+        <a class="btn" href="https://hema-kendo-galgame2-n2j6.zai.site/" target="_blank" rel="noopener" data-i18n="sb.btn.demo2">试玩 · 分校区 ▸</a>
+      </div>
+
+      <section>
+        <h2><span class="idx">01</span><span data-i18n="sb.s1.title">三条产线</span></h2>
+        <div class="rows">
+          <div class="row rv"><span class="k" data-i18n="sb.s1.k1">背景 BG</span><span class="v" data-i18n="sb.s1.v1">校园实拍 → AI 风格转换。构图与光位保留，逐张核对上线。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s1.k2">配角立绘</span><span class="v" data-i18n="sb.s1.v2">AI 直接设计。候选先过人工审，通过才定锚点、铺差分。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s1.k3">主角立绘</span><span class="v" data-i18n="sb.s1.v3">画师原画出发。表情 × 姿势差分矩阵，逐张人工验收。</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="idx">02</span><span data-i18n="sb.s2.title">背景：实拍 → 风格转换</span></h2>
+        <figure class="rv">
+          <div class="frame ba" id="ba">
+            <img src="../img/works/sword-and-bond/process/kendo-anime.jpg" alt="风格转换后的道场背景" decoding="async">
+            <div class="after"><img src="../img/works/sword-and-bond/process/kendo-photo.jpg" alt="剑道道场实拍" decoding="async"></div>
+            <div class="bar"></div>
+            <div class="grip" tabindex="0" role="slider" aria-label="对比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">↔</div>
+            <span class="tag l" data-i18n="sb.s2.tagL">实拍</span>
+            <span class="tag r" data-i18n="sb.s2.tagR">转换后</span>
+          </div>
+          <figcaption data-i18n="sb.s2.cap">剑道部道场——实拍与上线背景。拖动对比。</figcaption>
+        </figure>
+        <div class="rows">
+          <div class="row rv"><span class="k" data-i18n="sb.s2.k1">保留</span><span class="v" data-i18n="sb.s2.v1">镜头、光位、构图——实拍的地气带进画面。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s2.k2">清除</span><span class="v" data-i18n="sb.s2.v2">入镜的人。出图时抹掉，场景必须留白可演。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s2.k3">核对</span><span class="v" data-i18n="sb.s2.v3">招牌文字 AI 会重绘替换——逐张过目，不对就重出。</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="idx">03</span><span data-i18n="sb.s3.title">主角差分矩阵</span></h2>
+        <div class="rows">
+          <div class="row rv"><span class="k" data-i18n="sb.s3.k1">问题</span><span class="v" data-i18n="sb.s3.v1">同一张脸反复 AI 编辑——画风逐轮漂移，几轮后一眼 AI 味。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s3.k2">规矩</span><span class="v" data-i18n="sb.s3.v2">原画到终稿，至多一次 AI 编辑。漂移不累积，画风保住。</span></div>
+        </div>
+
+        <figure class="rv">
+          <div class="frame"><img src="../img/works/sword-and-bond/process/ema-faces.png" alt="绘麻脸部差分对比" decoding="async" data-full></div>
+          <figcaption data-i18n="sb.s3.facecap">同一张脸，六种表情——身份与画风逐张核对。点击放大。</figcaption>
+        </figure>
+
+        <div class="mx rv" id="mx">
+          <div class="char">
+            <h3>绘麻<span class="mono">EMA · 剑道部</span></h3>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.idle">站姿</span><span class="mono">×9</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/ema_a_normal.png" alt="常态" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/ema_a_smile.png" alt="微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:80ms" src="../img/works/sword-and-bond/process/sp/ema_a_grin.png" alt="咧嘴" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:120ms" src="../img/works/sword-and-bond/process/sp/ema_a_laugh.png" alt="大笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:160ms" src="../img/works/sword-and-bond/process/sp/ema_a_shy.png" alt="害羞" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:200ms" src="../img/works/sword-and-bond/process/sp/ema_a_sad.png" alt="低落" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:240ms" src="../img/works/sword-and-bond/process/sp/ema_a_serious.png" alt="认真" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:280ms" src="../img/works/sword-and-bond/process/sp/ema_a_surprised.png" alt="惊讶" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:320ms" src="../img/works/sword-and-bond/process/sp/ema_a_think.png" alt="沉思" loading="lazy" decoding="async"></span>
+              </div></div>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.cheek">托腮</span><span class="mono">×4</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/ema_a_cheek_normal.png" alt="托腮常态" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/ema_a_cheek_shy.png" alt="托腮害羞" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:80ms" src="../img/works/sword-and-bond/process/sp/ema_a_cheek_grin.png" alt="托腮咧嘴" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:120ms" src="../img/works/sword-and-bond/process/sp/ema_a_cheek_think.png" alt="托腮沉思" loading="lazy" decoding="async"></span>
+              </div></div>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.wave">挥手</span><span class="mono">×2</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/ema_a_wave_normal.png" alt="挥手常态" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/ema_a_wave_laugh.png" alt="挥手大笑" loading="lazy" decoding="async"></span>
+              </div></div>
+          </div>
+          <div class="char">
+            <h3>赫玛<span class="mono">HEMMA · 兵击部</span></h3>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.idle">站姿</span><span class="mono">×16</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/hemma_a_normal.png" alt="常态" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/hemma_a_smile.png" alt="微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:80ms" src="../img/works/sword-and-bond/process/sp/hemma_a_laugh.png" alt="大笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:120ms" src="../img/works/sword-and-bond/process/sp/hemma_a_shy.png" alt="害羞" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:160ms" src="../img/works/sword-and-bond/process/sp/hemma_a_angry.png" alt="生气" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:200ms" src="../img/works/sword-and-bond/process/sp/hemma_a_surprised.png" alt="惊讶" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:240ms" src="../img/works/sword-and-bond/process/sp/hemma_a_grin_dark.png" alt="暗处咧嘴" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:280ms" src="../img/works/sword-and-bond/process/sp/hemma_a_smile_dark.png" alt="暗处微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:320ms" src="../img/works/sword-and-bond/process/sp/hemma_a_blush_serious.png" alt="脸红认真" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:360ms" src="../img/works/sword-and-bond/process/sp/hemma_a_squint_smile.png" alt="眯眼微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:400ms" src="../img/works/sword-and-bond/process/sp/hemma_a_squint_blush_laugh.png" alt="眯眼脸红大笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:440ms" src="../img/works/sword-and-bond/process/sp/hemma_a_wink_smile.png" alt="眨眼微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:480ms" src="../img/works/sword-and-bond/process/sp/hemma_a_wink_grin.png" alt="眨眼咧嘴" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:520ms" src="../img/works/sword-and-bond/process/sp/hemma_a_wink_serious.png" alt="眨眼认真" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:560ms" src="../img/works/sword-and-bond/process/sp/hemma_a_wink_blush_grin.png" alt="眨眼脸红咧嘴" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:600ms" src="../img/works/sword-and-bond/process/sp/hemma_a_wink_blush_smile.png" alt="眨眼脸红微笑" loading="lazy" decoding="async"></span>
+              </div></div>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.cross">抱臂</span><span class="mono">×2</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/hemma_a_crossed_blush_serious.png" alt="抱臂脸红认真" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/hemma_a_crossed_grin_dark.png" alt="抱臂暗处咧嘴" loading="lazy" decoding="async"></span>
+              </div></div>
+            <div class="grp"><div class="gh"><span data-i18n="sb.g.hips">叉腰</span><span class="mono">×3</span></div>
+              <div class="cells">
+                <span class="cell"><img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/hemma_a_akimbo_smile.png" alt="叉腰微笑" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:40ms" src="../img/works/sword-and-bond/process/sp/hemma_a_akimbo_shy.png" alt="叉腰害羞" loading="lazy" decoding="async"></span>
+                <span class="cell"><img style="--d:80ms" src="../img/works/sword-and-bond/process/sp/hemma_a_akimbo_grin_dark.png" alt="叉腰暗处咧嘴" loading="lazy" decoding="async"></span>
+              </div></div>
+          </div>
+        </div>
+        <p class="figcaption rv" style="margin-top:10px" data-i18n="sb.s3.matcap">上线差分：绘麻 15 · 赫玛 21，逐张人工验收。</p>
+
+        <figure class="rv">
+          <div class="frame"><img src="../img/works/sword-and-bond/process/ema-review.png" alt="绘麻差分验收拼图" decoding="async" data-full></div>
+          <figcaption data-i18n="sb.s3.revcap">验收拼图：原画与差分并排过闸。点击放大。</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2><span class="idx">04</span><span data-i18n="sb.s4.title">规程与验收</span></h2>
+        <div class="rows">
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k1">设计锚点</span><span class="v" data-i18n="sb.s4.v1">每角色一张定稿参考。之后所有生成带图作业，prompt 首句钉「人物不变，只改 X」。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k2">漂移账</span><span class="v" data-i18n="sb.s4.v2">参考生成 ≠ 像素级编辑：单次 ~15% 像素漂移。不可叠加，一次定终身。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k3">母版五字段</span><span class="v" data-i18n="sb.s4.v3">重心 · 手 · 头与视线 · 光 · 服装旧痕。缺一项，出「正确的站姿」而不是「在演的人」。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k4">抠图</span><span class="v" data-i18n="sb.s4.v4">rembg + BiRefNet，四模型横评定型。禁用颜色规则清人物内部——误杀过眼睛。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k5">归一化</span><span class="v" data-i18n="sb.s4.v5">2K 画布 1400×2048：主体高 1835、底距 118、水平居中。源不够高就降档，不插值硬撑。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s4.k6">验收闸</span><span class="v" data-i18n="sb.s4.v6">剪影测试 · 缩 1/3 仍可辨 · 暗底目检 · 双端截图回归。每张必过，不过就重出。</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="idx">05</span><span data-i18n="sb.s5.title">续作 · 分校区</span></h2>
+        <p class="lead" data-i18n="sb.s5.lead">同一套规范与管线，放量验证。</p>
+        <div class="rows" style="margin-top:20px">
+          <div class="row rv"><span class="k" data-i18n="sb.s5.k1">并行产线</span><span class="v" data-i18n="sb.s5.v1">两个 AI 子代理同时开工，一条跑 BG、一条跑立绘。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s5.k2">抽卡成本</span><span class="v" data-i18n="sb.s5.v2">BG＋标题画 24 抽 <em>≈ ¥2.88</em>；六角色立绘＋差分 70 抽 <em>≈ ¥8.40</em>。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s5.k3">新角色闸</span><span class="v" data-i18n="sb.s5.v3">先 1–2 张候选过人工审，通过才定锚点、铺差分。禁止直接批量抽卡。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s5.k4">差分口径</span><span class="v" data-i18n="sb.s5.v4">配角走多轮编辑、不去头——保画师画风才需要去头，AI 原生角色没有这个包袱。</span></div>
+        </div>
+        <figure class="rv">
+          <div class="frame"><img src="../img/works/sword-and-bond/process/j2-arena.jpg" alt="分校区武馆背景" loading="lazy" decoding="async"></div>
+          <figcaption data-i18n="sb.s5.bgcap">分校区武馆——实拍转风格，续作 BG。</figcaption>
+        </figure>
+        <figure class="rv">
+          <div class="frame" style="padding:14px">
+            <div class="j2sp">
+              <img style="--d:0ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_normal.png" alt="常态" loading="lazy" decoding="async">
+              <img style="--d:60ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_smile.png" alt="微笑" loading="lazy" decoding="async">
+              <img style="--d:120ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_laugh.png" alt="大笑" loading="lazy" decoding="async">
+              <img style="--d:180ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_shy.png" alt="害羞" loading="lazy" decoding="async">
+              <img style="--d:240ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_surprised.png" alt="惊讶" loading="lazy" decoding="async">
+              <img style="--d:300ms" src="../img/works/sword-and-bond/process/sp/j2_shenmiao_a_serious.png" alt="认真" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <figcaption data-i18n="sb.s5.spcap">续作新角色：候选过审后铺差分 ×6。</figcaption>
+        </figure>
+        <div class="detail-links">
+          <a class="btn" href="https://hema-kendo-galgame2-n2j6.zai.site/" target="_blank" rel="noopener" data-i18n="sb.btn.demo2b">试玩 · 分校区 ▸</a>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="idx">06</span><span data-i18n="sb.s6.title">引擎与工程</span></h2>
+        <div class="rows">
+          <div class="row rv"><span class="k" data-i18n="sb.s6.k1">引擎</span><span class="v" data-i18n="sb.s6.v1">网页视觉小说引擎，按需求单指挥 AI 开发，零手写。我定红线：双击即玩、全程序化合成音频、静态部署。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s6.k2">验收</span><span class="v" data-i18n="sb.s6.v2">试玩逐条提问题，改完实测回归。叠影、竖屏、后台节流，都是玩出来的单子。</span></div>
+          <div class="row rv"><span class="k" data-i18n="sb.s6.k3">工具</span><span class="v" data-i18n="sb.s6.v3">资产校验、剧本图校验、内容哈希版本戳——脚本守规矩，不靠自觉。</span></div>
+        </div>
+      </section>
+
+      <div class="detail-tech"></div>
+    </div>
+    <dialog id="lightbox" class="lightbox">
+      <img alt="">
+      <button class="lightbox-close mono" type="button" data-i18n="lightbox.close">关闭 ✕</button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner mono">
+      <span data-i18n="footer.rights">© 2026 李璟涵 · B站 @李子最帅哒</span>
+      <a class="footer-link" href="https://github.com/uesrlizi" target="_blank" rel="noopener">GitHub @uesrlizi</a>
+    </div>
+  </footer>
+
+  <script src="../js/i18n.js?v=7"></script>
+  <script>
+    /* 本页文案的 zh/en 字典（页级 key 挂进站点 I18N，不动共享 js/i18n.js） */
+    Object.assign(I18N.zh, {
+      'sb.hero.title': '剑与缘 · 制作详解',
+      'sb.hero.meta': '视觉小说 · 2026-11 · 独立开发，指挥 AI',
+      'sb.hero.lead': '社团生活视觉小说两部曲：剑道部与兵击部两位看板娘。程序、剧本、美术，AI 生产，我定规约、守验收。这页拆资产生产线。',
+      'sb.btn.demo1': '试玩 · 剑与缘 ▸',
+      'sb.btn.demo2': '试玩 · 分校区 ▸',
+      'sb.btn.demo2b': '试玩 · 分校区 ▸',
+      'sb.s1.title': '三条产线',
+      'sb.s1.k1': '背景 BG', 'sb.s1.v1': '校园实拍 → AI 风格转换。构图与光位保留，逐张核对上线。',
+      'sb.s1.k2': '配角立绘', 'sb.s1.v2': 'AI 直接设计。候选先过人工审，通过才定锚点、铺差分。',
+      'sb.s1.k3': '主角立绘', 'sb.s1.v3': '画师原画出发。表情 × 姿势差分矩阵，逐张人工验收。',
+      'sb.s2.title': '背景：实拍 → 风格转换',
+      'sb.s2.tagL': '实拍', 'sb.s2.tagR': '转换后',
+      'sb.s2.cap': '剑道部道场——实拍与上线背景。拖动对比。',
+      'sb.s2.k1': '保留', 'sb.s2.v1': '镜头、光位、构图——实拍的地气带进画面。',
+      'sb.s2.k2': '清除', 'sb.s2.v2': '入镜的人。出图时抹掉，场景必须留白可演。',
+      'sb.s2.k3': '核对', 'sb.s2.v3': '招牌文字 AI 会重绘替换——逐张过目，不对就重出。',
+      'sb.s3.title': '主角差分矩阵',
+      'sb.s3.k1': '问题', 'sb.s3.v1': '同一张脸反复 AI 编辑——画风逐轮漂移，几轮后一眼 AI 味。',
+      'sb.s3.k2': '规矩', 'sb.s3.v2': '原画到终稿，至多一次 AI 编辑。漂移不累积，画风保住。',
+      'sb.s3.facecap': '同一张脸，六种表情——身份与画风逐张核对。点击放大。',
+      'sb.g.idle': '站姿', 'sb.g.cheek': '托腮', 'sb.g.wave': '挥手',
+      'sb.g.cross': '抱臂', 'sb.g.hips': '叉腰',
+      'sb.s3.matcap': '上线差分：绘麻 15 · 赫玛 21，逐张人工验收。',
+      'sb.s3.revcap': '验收拼图：原画与差分并排过闸。点击放大。',
+      'sb.s4.title': '规程与验收',
+      'sb.s4.k1': '设计锚点', 'sb.s4.v1': '每角色一张定稿参考。之后所有生成带图作业，prompt 首句钉「人物不变，只改 X」。',
+      'sb.s4.k2': '漂移账', 'sb.s4.v2': '参考生成 ≠ 像素级编辑：单次 ~15% 像素漂移。不可叠加，一次定终身。',
+      'sb.s4.k3': '母版五字段', 'sb.s4.v3': '重心 · 手 · 头与视线 · 光 · 服装旧痕。缺一项，出「正确的站姿」而不是「在演的人」。',
+      'sb.s4.k4': '抠图', 'sb.s4.v4': 'rembg + BiRefNet，四模型横评定型。禁用颜色规则清人物内部——误杀过眼睛。',
+      'sb.s4.k5': '归一化', 'sb.s4.v5': '2K 画布 1400×2048：主体高 1835、底距 118、水平居中。源不够高就降档，不插值硬撑。',
+      'sb.s4.k6': '验收闸', 'sb.s4.v6': '剪影测试 · 缩 1/3 仍可辨 · 暗底目检 · 双端截图回归。每张必过，不过就重出。',
+      'sb.s5.title': '续作 · 分校区',
+      'sb.s5.lead': '同一套规范与管线，放量验证。',
+      'sb.s5.k1': '并行产线', 'sb.s5.v1': '两个 AI 子代理同时开工，一条跑 BG、一条跑立绘。',
+      'sb.s5.k2': '抽卡成本', 'sb.s5.v2': 'BG＋标题画 24 抽 ≈ ¥2.88；六角色立绘＋差分 70 抽 ≈ ¥8.40。',
+      'sb.s5.k3': '新角色闸', 'sb.s5.v3': '先 1–2 张候选过人工审，通过才定锚点、铺差分。禁止直接批量抽卡。',
+      'sb.s5.k4': '差分口径', 'sb.s5.v4': '配角走多轮编辑、不去头——保画师画风才需要去头，AI 原生角色没有这个包袱。',
+      'sb.s5.bgcap': '分校区武馆——实拍转风格，续作 BG。',
+      'sb.s5.spcap': '续作新角色：候选过审后铺差分 ×6。',
+      'sb.s6.title': '引擎与工程',
+      'sb.s6.k1': '引擎', 'sb.s6.v1': '网页视觉小说引擎，按需求单指挥 AI 开发，零手写。我定红线：双击即玩、全程序化合成音频、静态部署。',
+      'sb.s6.k2': '验收', 'sb.s6.v2': '试玩逐条提问题，改完实测回归。叠影、竖屏、后台节流，都是玩出来的单子。',
+      'sb.s6.k3': '工具', 'sb.s6.v3': '资产校验、剧本图校验、内容哈希版本戳——脚本守规矩，不靠自觉。',
+    });
+    Object.assign(I18N.en, {
+      'sb.hero.title': 'Sword and Bond · Production Notes',
+      'sb.hero.meta': 'Visual novel · 2026-11 · Solo dev, directing AI',
+      'sb.hero.lead': "A two-part club-life visual novel: heroines of the kendo club and the HEMA club. AI runs production across code, story and art; I set the specs and run acceptance. This page breaks down the asset pipeline.",
+      'sb.btn.demo1': 'Play · Sword and Bond ▸',
+      'sb.btn.demo2': 'Play · Branch Campus ▸',
+      'sb.btn.demo2b': 'Play · Branch Campus ▸',
+      'sb.s1.title': 'Three production tracks',
+      'sb.s1.k1': 'Backgrounds', 'sb.s1.v1': 'Campus photos → AI style transfer. Composition and lighting kept, every sheet reviewed before shipping.',
+      'sb.s1.k2': 'Side characters', 'sb.s1.v2': 'Designed directly by AI. Candidates pass human review first; only then anchor + variants.',
+      'sb.s1.k3': 'Heroines', 'sb.s1.v3': 'Built on the original artist’s sheets. Expression × pose matrix, every single one human-reviewed.',
+      'sb.s2.title': 'Backgrounds: photo → anime',
+      'sb.s2.tagL': 'Photo', 'sb.s2.tagR': 'Styled',
+      'sb.s2.cap': 'Kendo dojo — source photo vs shipped background. Drag to compare.',
+      'sb.s2.k1': 'Keep', 'sb.s2.v1': 'Camera, light, composition — the grounded feel of the real place.',
+      'sb.s2.k2': 'Remove', 'sb.s2.v2': 'People in frame. Erased at generation; a stage must stay open for the scene.',
+      'sb.s2.k3': 'Check', 'sb.s2.v3': 'AI rewrites signage text — every sheet inspected; a bad one is regenerated.',
+      'sb.s3.title': 'Heroine sprite matrix',
+      'sb.s3.k1': 'Problem', 'sb.s3.v1': 'Repeated AI edits of the same face drift the style — a few rounds in, it reads as AI.',
+      'sb.s3.k2': 'Rule', 'sb.s3.v2': 'From original art to final sheet: at most one AI edit. Drift never accumulates.',
+      'sb.s3.facecap': 'One face, six expressions — identity and style checked one by one. Click to zoom.',
+      'sb.g.idle': 'Standing', 'sb.g.cheek': 'Cheek', 'sb.g.wave': 'Waving',
+      'sb.g.cross': 'Crossed', 'sb.g.hips': 'Hips',
+      'sb.s3.matcap': 'Shipped variants: Ema 15, Hemma 21 — each one human-reviewed.',
+      'sb.s3.revcap': 'Acceptance sheet: original and variants reviewed side by side. Click to zoom.',
+      'sb.s4.title': 'Specs and gates',
+      'sb.s4.k1': 'Design anchor', 'sb.s4.v1': 'One approved reference per character; every later generation carries it, prompt opens with “same person, change only X”.',
+      'sb.s4.k2': 'Drift ledger', 'sb.s4.v2': 'Reference-based generation ≠ pixel editing: ~15% pixel drift per pass. Never stacked — one pass decides.',
+      'sb.s4.k3': 'Master prompt', 'sb.s4.v3': 'Weight · hands · gaze · light · worn clothing. Miss one and you get “a correct stance”, not “a person acting”.',
+      'sb.s4.k4': 'Matting', 'sb.s4.v4': 'rembg + BiRefNet, picked by a four-model bake-off. No color-rule cleanup inside the figure — it once ate an eye.',
+      'sb.s4.k5': 'Normalization', 'sb.s4.v5': '2K canvas 1400×2048: subject height 1835, ground margin 118, centered. Downscale over upscaling.',
+      'sb.s4.k6': 'Acceptance', 'sb.s4.v6': 'Silhouette test · readable at 1/3 · dark-bg inspection · dual-viewport screenshot regression. Every sheet, no exceptions.',
+      'sb.s5.title': 'Sequel · Branch Campus',
+      'sb.s5.lead': 'Same specs, same pipeline — scaled up.',
+      'sb.s5.k1': 'Parallel lines', 'sb.s5.v1': 'Two AI sub-agents at once — one on backgrounds, one on sprites.',
+      'sb.s5.k2': 'Generation cost', 'sb.s5.v2': 'Backgrounds + key art, 24 pulls ≈ ¥2.88; six characters’ sprites + variants, 70 pulls ≈ ¥8.40.',
+      'sb.s5.k3': 'New-character gate', 'sb.s5.v3': 'One or two candidates reviewed first; anchor and variants only after approval. No bulk pulls.',
+      'sb.s5.k4': 'Variant policy', 'sb.s5.v4': 'Side characters: multi-pass edits, no headless rule — that rule protects an artist’s style; AI-native characters carry none.',
+      'sb.s5.bgcap': 'Branch-campus dojo — photo to styled, sequel background.',
+      'sb.s5.spcap': 'A new character: six variants after candidate approval.',
+      'sb.s6.title': 'Engine and engineering',
+      'sb.s6.k1': 'Engine', 'sb.s6.v1': 'The web VN engine: AI-built to my requirement sheet, zero hand-written code. My red lines: runs from a double-click, fully synthesized audio, static hosting.',
+      'sb.s6.k2': 'Acceptance', 'sb.s6.v2': 'Play-test, file issues one by one, regression after each fix. Ghosting, portrait mode, background throttling — all found by playing.',
+      'sb.s6.k3': 'Tooling', 'sb.s6.v3': 'Asset checks, script-graph checks, content-hash version stamps — scripts enforce the rules, not discipline.',
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      i18n.init();
+
+      /* 前后对比滑块 */
+      const ba = document.getElementById('ba');
+      const after = ba.querySelector('.after');
+      const bar = ba.querySelector('.bar');
+      const grip = ba.querySelector('.grip');
+      let pos = 50;
+      const setPos = p => {
+        pos = Math.max(0, Math.min(100, p));
+        after.style.clipPath = `inset(0 ${100 - pos}% 0 0)`;
+        bar.style.left = pos + '%';
+        grip.style.left = pos + '%';
+        grip.setAttribute('aria-valuenow', Math.round(pos));
+      };
+      setPos(50);
+      const fromEvent = e => {
+        const r = ba.getBoundingClientRect();
+        setPos((e.clientX - r.left) / r.width * 100);
+      };
+      ba.addEventListener('pointerdown', e => {
+        ba.setPointerCapture(e.pointerId);
+        fromEvent(e);
+        const move = ev => fromEvent(ev);
+        const up = () => { ba.removeEventListener('pointermove', move); ba.removeEventListener('pointerup', up); };
+        ba.addEventListener('pointermove', move);
+        ba.addEventListener('pointerup', up);
+      });
+      grip.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { setPos(pos - 2); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { setPos(pos + 2); e.preventDefault(); }
+      });
+
+      /* 进场：区块淡入 + 差分逐张浮现（IO + 滚动兜底，双保险） */
+      const reveal = () => {
+        document.querySelectorAll('.rv:not(.in), .mx:not(.in), .j2sp:not(.in)').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.top < innerHeight * 0.94 && r.bottom > 0) el.classList.add('in');
+        });
+      };
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.rv, .mx, .j2sp').forEach(el => io.observe(el));
+      let lastCheck = 0;
+      addEventListener('scroll', () => {
+        const now = Date.now();
+        if (now - lastCheck < 80) return;
+        lastCheck = now;
+        reveal();
+      }, { passive: true });
+      addEventListener('resize', reveal);
+      reveal();
+
+      /* 灯箱：两张过程长条可放大 */
+      const lb = document.getElementById('lightbox');
+      const lbImg = lb.querySelector('img');
+      document.querySelectorAll('[data-full]').forEach(img => {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', () => { lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); });
+      });
+      lb.querySelector('.lightbox-close').addEventListener('click', () => lb.close());
+      lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    });
+  </script>
+</body>
+</html>
