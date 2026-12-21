@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>装甲疾驰 · 李璟涵</title>
+  <meta name="description" content="装甲疾驰——技术细节：SVG 资产生产线、机甲零件拆分与两骨 IK、运行时系统与三平台工程。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f13'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' stroke='%235eead4' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=9">
+  <style>
+    /* ---- 技术细节板块（页内样式，制式沿用 style.css 的卡框/细线语言） ---- */
+    .tech { margin-top: 36px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .tech-h {
+      margin: 24px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--pg);
+    }
+    .tsec { margin-top: 34px; }
+    .tsec h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+    .tsec p { margin: 0 0 10px; line-height: 1.85; font-size: 15px; color: var(--text); }
+    .fig { margin: 16px 0 4px; }
+    .fig img {
+      width: 100%;
+      display: block;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 14px;
+      cursor: zoom-in;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fig img:hover {
+      border-color: color-mix(in srgb, var(--pg) 55%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--pg) 20%, transparent),
+        0 18px 44px -18px color-mix(in srgb, var(--pg) 30%, transparent);
+    }
+    .figcap { margin: 8px 0 0; font-size: 12px; color: var(--muted); letter-spacing: 0.05em; }
+
+    /* ---- IK 演示台 ---- */
+    .demo-wrap {
+      margin: 18px 0 4px;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 14px;
+      background:
+        radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--pg) 5%, transparent), transparent 60%),
+        #0d0f15;
+      overflow: hidden;
+      box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.7);
+    }
+    .demo-stage {
+      position: relative; width: 740px; height: 460px; transform-origin: top left;
+      /* 游戏同款水色天光（溺海章调）：黑机甲在此背景上才如实装般可读 */
+      background: linear-gradient(180deg, #7e9ba4 0%, #5e848c 36%, #2f6064 64%, #17333b 82%, #10242b 100%);
+    }
+    .demo-stage img { position: absolute; will-change: transform; pointer-events: none; user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 5px 8px rgba(8, 20, 24, 0.35)); }
+    .g-line { position: absolute; left: 0; right: 0; height: 2px; background: rgba(10, 26, 31, 0.85); }
+    .g-dash { position: absolute; left: 0; right: 0; height: 2px; opacity: 0.6;
+      background: repeating-linear-gradient(90deg, rgba(233, 240, 242, 0.5) 0 36px, transparent 36px 68px); }
+
+    /* ---- 刀光演示台 ---- */
+    #slashdemo { display: block; width: 100%; }
+
+    @media (max-width: 760px) {
+      .tech-h { letter-spacing: 0.16em; }
+      .tsec p { font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body data-page="detail" data-accent="amber" data-title-key="page.works">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-top mono" href="archive.html" data-i18n="detail.backList">← 返回列表</a>
+      <span class="push"></span>
+      <button id="lang-toggle" class="lang-toggle mono" type="button" onclick="i18n.toggle()">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail">
+      <p class="meta mono">
+        <span>2026 / 10</span><span class="dot">·</span>
+        <span class="type" data-zh="游戏" data-en="Game">游戏</span><span class="dot">·</span>
+        <span data-zh="独立开发" data-en="Solo Developer">独立开发</span>
+      </p>
+      <h1 data-zh="装甲疾驰" data-en="Armor Rush">装甲疾驰</h1>
+      <p class="lead" data-zh="2D 机甲动作游戏，原型为 Chrome 小恐龙与装甲核心 6。单人指挥 AI 完成全部开发，开源可试玩。"
+         data-en="A 2D mech action game prototyped on the Chrome dino and Armored Core 6. Built solo by directing AI. Open source and playable."></p>
+
+      <div class="video-wrap">
+        <iframe src="https://player.bilibili.com/player.html?bvid=BV1gxWv61EYq&page=1&high_quality=1&autoplay=0&danmaku=0"
+                scrolling="no" frameborder="0" allowfullscreen
+                allow="fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-links mono">
+        <a href="https://www.bilibili.com/video/BV1gxWv61EYq" target="_blank" rel="noopener"
+           data-zh="在 Bilibili 打开 ▸" data-en="Open on Bilibili ▸"></a>
+      </p>
+
+      <div class="gallery">
+        <img src="../img/works/armor-rush/1.png" alt="装甲疾驰 screenshot" loading="lazy">
+        <img src="../img/works/armor-rush/2.png" alt="装甲疾驰 screenshot" loading="lazy">
+        <img src="../img/works/armor-rush/3.png" alt="装甲疾驰 screenshot" loading="lazy">
+        <img src="../img/works/armor-rush/4.png" alt="装甲疾驰 screenshot" loading="lazy">
+      </div>
+
+      <div class="detail-body">
+        <p data-zh="横版 2D 机甲动作游戏，原型为 Chrome 小恐龙与装甲核心 6：滑行、飞翔、射击与斩击。单人开发——AI 承担实现，本人负责玩法设计、技术路线、资产管线与全部验收。当前完成度较高，已开源可试玩。"
+           data-en="A side-scrolling 2D mech action game prototyped on the Chrome dino and Armored Core 6: sliding, flying, shooting and slashing. A solo project — AI handled implementation; I owned game design, the technical roadmap, the asset pipeline, and all acceptance. Fairly complete and open source."></p>
+        <p data-zh="开发分四条线。玩法由本人设计，AI 完成架构与实现，逐步迭代。美术由 LLM 生成 SVG 资产，角色预先拆分可动关节，背景按图层分离。特效要求 AI 基于 Godot 粒子系统实现。音效由 AI 脚本合成，本人逐条试听筛选。关卡在预先制定的设计规范下由 AI 批量生成。"
+           data-en="Development ran on four tracks. Gameplay designed by me, architected and implemented by AI, iterating step by step. Art: SVG assets generated by LLMs, with characters pre-split into movable joints and backgrounds separated by layer. VFX: AI instructed to build on Godot's particle system. Sound effects synthesized by AI scripts, filtered by ear. Levels were mass-produced by AI under design specs defined up front."></p>
+        <p data-zh="管线的核心是美术与特效的生产规范。AI 自审只能排除部分问题，最终质量仍依赖人工验收。流程为：先由 AI 提出场景风格提案，单一场景定稿后，其余场景按同一规格批量生产，规范随迭代持续修订。验收以实际游玩为主，另建特效展示场景用于专项检查。由此沉淀出三项规范：背景明度过高时子弹不可读，场景整体降低明度；特效需与子弹资产匹配，在子弹消失瞬间完成衔接；关节旋转轴向存在偏差时，进入场景手动校正。"
+           data-en="The core of the pipeline was the production spec for art and VFX. AI self-review only catches part of the problems; final quality still depends on human acceptance. The process: AI proposes scene style concepts first; once one scene is locked, the rest are mass-produced to the same spec, with the spec continuously revised through iteration. Acceptance was mostly playing the game myself, plus a dedicated VFX showcase scene for focused checks. Three rules came out of it: when background brightness hurt bullet readability, scenes were dimmed overall; VFX had to match the bullet assets and cover the instant a bullet vanishes; joints with wrong pivot axes were corrected manually in the scene."></p>
+        <p data-zh="后续仍计划扩展内容。" data-en="Further content is still planned."></p>
+      </div>
+
+      <div class="tech">
+        <h2 class="tech-h" data-zh="技术细节" data-en="ENGINEERING NOTES">技术细节</h2>
+
+        <section class="tsec">
+          <h3 data-zh="生产线" data-en="The pipeline">生产线</h3>
+          <p data-zh="场景从一个风格提案开始：脚本生成矢量提案图，定稿一景，其余章节按同一规格批量生产。"
+             data-en="Scenes start as proposals: a script generates vector concept art, one scene gets locked per chapter, the rest are mass-produced to the same spec."></p>
+          <p data-zh="定稿景拆成素材条——远景、中景、地表、海面各自成条，引擎里按各自的速率滑动，拼回游戏画面。"
+             data-en="A locked scene is split into strips — far, mid, ground, sea — each scrolling at its own rate in the engine, reassembling into the game frame."></p>
+          <p data-zh="音效走同一条路：脚本合成，文件名哈希做种子，重跑结果一致。中文字体按工程文本子集化，Web 端不出豆腐块。"
+             data-en="Audio follows the same pattern: script-synthesized SFX, seeded by filename hash, identical on every run. The CJK font is subsetted to the project's text, so the web build shows no tofu."></p>
+          <figure class="fig">
+            <img src="../img/works/armor-rush/pipeline.png" data-src-en="../img/works/armor-rush/pipeline_en.png" alt="提案与拆条对比" loading="lazy">
+            <figcaption class="figcap" data-zh="溺海章：提案定稿 → 拆成四层素材条（数字 = 视差速率）"
+               data-en="Drowned-city chapter: locked proposal → four parallax strips (numbers = scroll rate)"></figcaption>
+          </figure>
+        </section>
+
+        <section class="tsec">
+          <h3 data-zh="零件拆分" data-en="Part splitting">零件拆分</h3>
+          <p data-zh="机甲手绘定稿后不整张进引擎：脚本按路径几何算出胯、膝、踝轴点，把整图拆成 9 件——躯干、臂、喷口、双腿各三节。轴点账只有一份，场景装配和 IK 代码都引用它。"
+             data-en="The hand-drawn mech never enters the engine whole: a script computes hip, knee and ankle pivots from path geometry and splits the drawing into 9 parts — torso, arm, nozzle, three bones per leg. The pivot table has a single source; the scene and the IK code both reference it."></p>
+          <p data-zh="双腿用自研两骨解析 IK 驱动：骨旋转记「相对手绘站姿的偏移」，站直时与原图零偏差。身体下沉，脚掌钉地，膝盖自动弯。下面的步行演示就是那套解算在浏览器里的复算。"
+             data-en="The legs run a hand-rolled two-bone analytic IK. Bone rotations are offsets from the drawn rest pose — standing straight matches the original art exactly. The body sinks, feet stay pinned, knees bend on their own. The walk demo below is that solver re-computed in your browser."></p>
+          <figure class="fig">
+            <img src="../img/works/armor-rush/split.png" data-src-en="../img/works/armor-rush/split_en.png" alt="机甲拆件" loading="lazy">
+            <figcaption class="figcap" data-zh="手绘定稿整图 → 9 件（橙点 = 旋转轴，真件原色）"
+               data-en="Hand-drawn original → 9 parts (orange dots = rotation axes, art colors untouched)"></figcaption>
+          </figure>
+          <div class="demo-wrap" id="ikwrap">
+            <div class="demo-stage" id="ikstage"></div>
+          </div>
+        </section>
+
+        <section class="tsec">
+          <h3 data-zh="运行时与工程" data-en="Runtime &amp; engineering">运行时与工程</h3>
+          <p data-zh="地形是纯函数：每局种子加段索引，哈希直出台阶高低，回头重走分毫不差。刷怪按玩家位移累加，敌人回收进对象池。"
+             data-en="Terrain is a pure function: a per-run seed plus segment index hashes straight into ledge heights — retrace your steps and it rebuilds identically. Spawns accrue with player displacement; enemies recycle through a pool."></p>
+          <p data-zh="特效规约一条——全用贴图素材。程序化绘制只留两个例外：刀光和喷焰。下面的刀光就是它在浏览器里的复算。"
+             data-en="One VFX rule: everything is texture assets. Procedural drawing has exactly two exceptions — the slash arc and the thruster flame. The sweep below is that arc re-computed in your browser."></p>
+          <p data-zh="三平台导出的坑都记在注释里：Web 音频总线要预先烘焙，高刷屏物理插值会闪帧，ThorVG 不吃矩形旋转。"
+             data-en="Cross-platform pitfalls live in code comments: web audio buses must be pre-baked, high-refresh physics interpolation flickers, ThorVG rejects rotated rectangles."></p>
+          <div class="demo-wrap">
+            <canvas id="slashdemo" height="240"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <div class="detail-tech">
+        <div class="chips">
+          <span class="chip mono">Godot 4</span>
+          <span class="chip mono">GDScript</span>
+          <span class="chip mono">SVG 美术</span>
+          <span class="chip mono">程序化音频</span>
+        </div>
+      </div>
+      <div class="detail-links">
+        <a class="btn" href="https://armor-rush-cpqd.zai.site/" target="_blank" rel="noopener"
+           data-zh="试玩 / 下载 ▸" data-en="Play / Download ▸">试玩 / 下载 ▸</a>
+        <a class="btn" href="https://uesrlizi.itch.io/armor-rush" target="_blank" rel="noopener"
+           data-zh="itch.io 页面 ▸" data-en="itch.io page ▸">itch.io 页面 ▸</a>
+        <a class="btn" href="https://github.com/uesrlizi/ArmorRush" target="_blank" rel="noopener"
+           data-zh="源码仓库 ▸" data-en="Source code ▸">源码仓库 ▸</a>
+      </div>
+    </div>
+
+    <dialog id="lightbox" class="lightbox">
+      <img alt="">
+      <button class="lightbox-close mono" type="button" data-i18n="lightbox.close">关闭 ✕</button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner mono">
+      <span data-i18n="footer.rights">© 2026 李璟涵 · B站 @李子最帅哒</span>
+      <a class="footer-link" href="https://github.com/uesrlizi" target="_blank" rel="noopener">GitHub @uesrlizi</a>
+    </div>
+  </footer>
+
+  <script src="../js/i18n.js?v=7"></script>
+  <script>
+    'use strict';
+    const PART = '../img/works/armor-rush/parts/';
+
+    /* ---------- 双语：data-zh / data-en ---------- */
+    function applyLang() {
+      const en = i18n.lang === 'en';
+      document.querySelectorAll('[data-zh]').forEach(el => {
+        el.textContent = (en && el.dataset.en) ? el.dataset.en : el.dataset.zh;
+      });
+      document.querySelectorAll('img[data-src-en]').forEach(el => {
+        el.src = en ? el.dataset.srcEn : el.src.replace('_en.png', '.png');
+      });
+      document.title = (en ? 'Armor Rush' : '装甲疾驰') + ' · ' + i18n.t('site.name');
+    }
+
+    /* ---------- 返回目标与强调色：referrer 路由，同 render.js 的规则 ---------- */
+    const ROUTE = { 'ta.html': 'teal', 'program.html': 'amber', 'ai-art.html': 'violet', 'art.html': 'rust' };
+    function route() {
+      try {
+        const from = new URL(document.referrer).pathname.split('/').pop();
+        if (ROUTE[from]) return from;
+      } catch (e) { /* referrer 不可用 */ }
+      return null;
+    }
+    function applyRoute() {
+      const from = route();
+      document.body.dataset.accent = from ? ROUTE[from] : 'amber'; // 无来路回落首标签「游戏工程师」= amber
+      const back = document.querySelector('.back-top');
+      if (back) back.href = from || 'archive.html';
+    }
+
+    /* ---------- 灯箱 ---------- */
+    function bindLightbox() {
+      const dlg = document.getElementById('lightbox');
+      const big = dlg.querySelector('img');
+      document.querySelectorAll('.gallery img, .fig img').forEach(img => {
+        img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
+      });
+      dlg.querySelector('.lightbox-close').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    }
+
+    /* ---------- IK 步行演示（leg_ik.gd 的浏览器复算） ----------
+       坐标系：画布单位 = Godot SVG 画布 108 空间，画布中心(54,54)=机体锚点。
+       轴点账与 tools/split_player_legs.py 一致；解算公式同 scripts/player/leg_ik.gd。 */
+    const S = 2.4;                       // 画布单位 -> 演示台 px
+    const STAGE_W = 740, STAGE_H = 460;
+    const AX = 300, AY = 300;            // 机体锚点（px）
+    const GROUND_Y = 51.9;               // 接地线（锚点局部，画布单位）
+    const HIP = { far: [-16.5, 3.5], near: [-7.44, 3.5] };
+    const L1 = 20.304, L2 = 22.074;      // 大腿/小腿骨长（轴点账算出）
+    const ANKLE_UP = -7.4;               // 踩在踝正上方的固定偏移
+    const THIGH_REST = -9.9262 * Math.PI / 180;
+    const KNEE_REL_REST = 27.8687 * Math.PI / 180;
+    const STRIDE = 34, LIFT = 11, OMEGA = 6.2;
+    const BASE = { far: -4, near: 8 };
+
+    const ikRig = { els: {}, running: false };
+    let ikTime = 0, ikLast = 0, dashX = 0;
+
+    function partImg(name, w, h) {
+      const img = new Image(Math.round(w * S), Math.round(h * S));
+      img.src = PART + name;
+      return img;
+    }
+    function placeAt(img, wx, wy, px, py) {
+      // 把画布点 (px,py) 对到锚点空间点 (wx,wy)（画布单位）
+      img.style.left = (AX + (wx - px) * S) + 'px';
+      img.style.top = (AY + (wy - py) * S) + 'px';
+    }
+
+    function buildRig() {
+      const stage = document.getElementById('ikstage');
+      const el = {};
+      const mk = (name, px, py) => {
+        const img = partImg(name, 108, 108);
+        img.style.transformOrigin = (px * S) + 'px ' + (py * S) + 'px';
+        stage.appendChild(img);
+        return img;
+      };
+
+      // 六骨件平铺定位：轴点=各自画布坐标，旋转=解算器给出的增量
+      el.thighF = mk('leg_far_thigh.svg', 37.5, 57.5);
+      el.shinF = mk('leg_far_shin.svg', 41.0, 77.5);
+      el.footF = mk('leg_far_foot.svg', 34.2, 105.9);
+      el.body = mk('body.svg', 54, 54);
+      placeAt(el.body, 0, 0, 54, 54);
+      el.nozzle = partImg('nozzle.svg', 32, 32);
+      el.nozzle.style.transformOrigin = '50% 50%';
+      placeAt(el.nozzle, -39.17, -19.58, 16, 16);
+      stage.appendChild(el.nozzle);
+      el.arm = partImg('arm.svg', 160, 160);
+      el.arm.style.transformOrigin = '50% 50%';
+      placeAt(el.arm, -20.46, -41.80, 80, 80);
+      stage.appendChild(el.arm);
+      el.thighN = mk('leg_near_thigh.svg', 46.56, 57.5);
+      el.shinN = mk('leg_near_shin.svg', 50.06, 77.5);
+      el.footN = mk('leg_near_foot.svg', 43.26, 105.9);
+
+      // 地面线 + 滚动虚线
+      const line = document.createElement('div');
+      line.className = 'g-line';
+      line.style.top = (AY + GROUND_Y * S) + 'px';
+      stage.appendChild(line);
+      const dash = document.createElement('div');
+      dash.className = 'g-dash';
+      dash.style.top = (AY + GROUND_Y * S + 10) + 'px';
+      stage.appendChild(dash);
+      ikRig.dash = dash;
+      ikRig.els = el;
+    }
+
+    function solveLeg(side, phase, crouch) {
+      // 脚掌目标（锚点局部，画布单位）：步态 = -stride·cosφ，摆动相抬脚
+      const fx = BASE[side] - STRIDE * Math.cos(phase);
+      const fy = (GROUND_Y - crouch) - Math.max(0, Math.sin(phase)) * LIFT;
+      const sole = [fx, fy];
+      const ankleT = [fx, fy + ANKLE_UP];
+      const hip = HIP[side];
+      const dx = ankleT[0] - hip[0], dy = ankleT[1] - hip[1];
+      const raw = Math.hypot(dx, dy);
+      if (raw < 0.001) return;
+      const d = Math.min(Math.max(raw, Math.abs(L1 - L2) + 0.01), L1 + L2 - 0.01);
+      const ux = dx / raw, uy = dy / raw;
+      const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
+      const kx = hip[0] + ux * a + uy * h;   // bend_sign=+1：膝弯朝机头
+      const ky = hip[1] + uy * a - ux * h;
+      const thighAbs = Math.atan2(ky - hip[1], kx - hip[0]) - Math.PI / 2;
+      const shinAbs = Math.atan2(ankleT[1] - ky, ankleT[0] - kx) - Math.PI / 2;
+      return { sole, knee: [kx, ky], thighAbs, shinAbs };
+    }
+
+    function ikFrame(t) {
+      const el = ikRig.els;
+      const phase = ikTime * OMEGA;
+      const crouch = 2.2 + 2.8 * (1 - Math.cos(2 * phase)) / 2;
+      const deg = r => (r * 180 / Math.PI) + 'deg';
+
+      const far = solveLeg('far', phase + Math.PI, crouch);
+      const near = solveLeg('near', phase, crouch);
+      el.thighF.style.transform = 'rotate(' + deg(far.thighAbs - THIGH_REST) + ')';
+      el.shinF.style.transform = 'rotate(' + deg((far.shinAbs - far.thighAbs) - KNEE_REL_REST) + ')';
+      placeAt(el.thighF, HIP.far[0], HIP.far[1], 37.5, 57.5);
+      placeAt(el.shinF, far.knee[0], far.knee[1], 41.0, 77.5);
+      placeAt(el.footF, far.sole[0], far.sole[1], 34.2, 105.9);
+      el.thighN.style.transform = 'rotate(' + deg(near.thighAbs - THIGH_REST) + ')';
+      el.shinN.style.transform = 'rotate(' + deg((near.shinAbs - near.thighAbs) - KNEE_REL_REST) + ')';
+      placeAt(el.thighN, HIP.near[0], HIP.near[1], 46.56, 57.5);
+      placeAt(el.shinN, near.knee[0], near.knee[1], 50.06, 77.5);
+      placeAt(el.footN, near.sole[0], near.sole[1], 43.26, 105.9);
+
+      el.arm.style.transform = 'rotate(' + (-4 + 2.5 * Math.sin(t * 1.1)) + 'deg)';
+      el.nozzle.style.transform = 'rotate(' + (20 * Math.sin(t * 0.85)) + 'deg)';
+
+      // 地面滚动与步速一致：v = stride·ω·2/π
+      dashX = (dashX - STRIDE * OMEGA * 2 / Math.PI * S * (t - ikLast)) % 68;
+      ikRig.dash.style.backgroundPositionX = dashX + 'px';
+      ikLast = t;
+    }
+
+    function fitStage() {
+      const wrap = document.getElementById('ikwrap');
+      const stage = document.getElementById('ikstage');
+      const k = Math.min(1, wrap.clientWidth / STAGE_W);
+      stage.style.transform = 'scale(' + k + ')';
+      wrap.style.height = (STAGE_H * k) + 'px';
+    }
+
+    /* ---------- 刀光演示（slash_arc.gd 的浏览器复算） ---------- */
+    function initSlash() {
+      const cv = document.getElementById('slashdemo');
+      const ctx = cv.getContext('2d');
+      const SQ = 0.45;                       // y 向压扁（贴地横扫投影）
+      const R = 118, THICK = 30;
+      // 三段斩：下劈 → 反手回撩 → 大横扫
+      const T = [
+        { t: 'idle', d: 0.6 }, { t: 'swing', from: -125, to: 35, d: 0.36 },
+        { t: 'hold', d: 0.45 }, { t: 'idle', d: 0.22 },
+        { t: 'swing', from: 35, to: 200, d: 0.36 }, { t: 'hold', d: 0.45 },
+        { t: 'idle', d: 0.22 }, { t: 'swing', from: -170, to: 60, d: 0.44 },
+        { t: 'hold', d: 0.55 }, { t: 'idle', d: 1.1 },
+      ];
+      const TOTAL = T.reduce((s, x) => s + x.d, 0);
+      let running = false, last = 0, acc = 0;
+
+      function sizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = cv.clientWidth || cv.parentElement.clientWidth;
+        cv.style.height = '240px';
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(240 * dpr);
+      }
+
+      function draw(cycleT) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = cv.width / dpr, h = 240;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const px = w * 0.34, py = h * 0.62;
+
+        // 挥砍平面参考椭圆
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(1, SQ);
+        ctx.strokeStyle = 'rgba(141,149,168,0.10)';
+        ctx.setLineDash([3, 7]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 解时间线 → (from, head, alpha)
+        let from = 0, head = 0, alpha = 0, tt = cycleT % TOTAL, seg = null;
+        for (const x of T) {
+          if (tt < x.d) { seg = x; break; }
+          tt -= x.d;
+        }
+        if (seg.t === 'idle') { alpha = 0; }
+        else if (seg.t === 'swing') {
+          const k = tt / seg.d;
+          const e = 1 - Math.pow(1 - k, 3);       // easeOutCubic
+          from = seg.from; head = seg.from + (seg.to - seg.from) * e; alpha = 1;
+        } else { // hold：弧长封顶，整弧衰减
+          from = seg.from; head = seg.to; alpha = Math.exp(-tt / 0.22);
+        }
+
+        if (alpha > 0.01) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(1, SQ);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          const span = (head - from) * Math.PI / 180;
+          const rad = d => d * Math.PI / 180;
+          const step = 2;
+          let prevX = Math.cos(rad(from)) * R, prevY = Math.sin(rad(from)) * R;
+          for (let th = from + step; th <= head + 0.01; th += step) {
+            const x = Math.cos(rad(th)) * R, y = Math.sin(rad(th)) * R;
+            const done = (head - th) * Math.PI / 180;            // 距刃口的弧长
+            let b = 1 - done / Math.max(span, 0.01);
+            b = 0.12 + 0.88 * Math.pow(Math.max(b, 0), 1.6);     // 刃口最亮，尾部渐冷
+            const dim = 1 - 0.25 * Math.max(0, -Math.sin(rad(th))); // 绕到身后那侧压暗
+            const a = alpha * b * dim;
+            ctx.strokeStyle = 'rgba(51,166,255,' + (a * 0.30).toFixed(3) + ')';
+            ctx.lineWidth = THICK;
+            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
+            ctx.strokeStyle = 'rgba(230,252,255,' + (a * 0.85).toFixed(3) + ')';
+            ctx.lineWidth = THICK * 0.34;
+            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
+            prevX = x; prevY = y;
+          }
+          ctx.restore();
+        }
+      }
+
+      function loop(t) {
+        if (!running) return;
+        const dt = Math.min((t - last) / 1000, 0.05);
+        last = t; acc += dt;
+        draw(acc);
+        requestAnimationFrame(loop);
+      }
+      function start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
+      function stop() { running = false; }
+
+      sizeCanvas();
+      window.addEventListener('resize', sizeCanvas);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        draw(0.9); // 静态：定格第一段收势
+      } else {
+        new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()))
+          .observe(cv);
+      }
+    }
+
+    /* ---------- IK 演示主循环 ---------- */
+    let ikVisible = false, rafOn = false;
+    function ikLoop(t) {
+      if (!ikVisible) { rafOn = false; return; }
+      const dt = Math.min((t - ikLast) / 1000, 0.05);
+      ikLast = t / 1000; ikTime += dt;
+      ikFrame(t / 1000);
+      requestAnimationFrame(ikLoop);
+    }
+    function initIk() {
+      buildRig();
+      fitStage();
+      window.addEventListener('resize', fitStage);
+      const wrap = document.getElementById('ikwrap');
+      new IntersectionObserver(es => es.forEach(e => {
+        ikVisible = e.isIntersecting;
+        if (ikVisible && !rafOn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          rafOn = true; ikLast = performance.now() / 1000; requestAnimationFrame(ikLoop);
+        }
+      })).observe(wrap);
+      ikFrame(0); // 静态首帧（含 reduced-motion）
+    }
+
+    /* ---------- 启动 ---------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      i18n.init();
+      applyRoute();
+      applyLang();
+      bindLightbox();
+      initIk();
+      initSlash();
+      window.addEventListener('langchange', applyLang);
+    });
+  </script>
+</body>
+</html>

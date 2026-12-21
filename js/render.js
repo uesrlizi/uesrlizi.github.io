@@ -197,6 +197,12 @@ async function renderDetail() {
     return;
   }
 
+  /* 定制页作品：通用模板只做跳板（卡片已直链定制页，旧链接 works.html?id=xxx 也一并接管） */
+  if (w.customPage) {
+    location.replace(w.customPage);
+    return;
+  }
+
   /* 强调色跟随来路列表（同返回链接的 referrer 规则）；无来路回落作品首标签；
      语言切换重渲染时 accent 可能从有到无（如纯档案作品），需显式清掉旧值 */
   const acc = accentFor(w);

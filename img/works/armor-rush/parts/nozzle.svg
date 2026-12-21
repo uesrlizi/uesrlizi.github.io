@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<g transform="translate(1.1674,-18.4192)">
+<g transform="translate(2,2) scale(0.3377) translate(-329,-474)">
+<path id="_喷口" data-name="喷口" fill="#26292e" d="M351.24,553.05c-3.87,8.92-7.75,17.84-11.62,26.77,3.57,2.52,7.13,5.04,10.7,7.56,6.99-6.86,13.98-13.71,20.97-20.57-6.68-4.58-13.36-9.17-20.05-13.75Z"/>
+  <circle cx="367" cy="570" r="7" fill="#ffa04a" opacity="0.18"/>
+  <circle cx="367" cy="570" r="3.5" fill="#ffa04a"/>
+</g>
+</g>
+</svg>
