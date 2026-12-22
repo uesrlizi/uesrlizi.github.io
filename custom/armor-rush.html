@@ -61,6 +61,105 @@
     /* ---- 刀光演示台 ---- */
     #slashdemo { display: block; width: 100%; }
 
+    /* ---- 生产线：关键词 / 提案轮播 / 拆条舞台 / 拆件舞台 ---- */
+    .fit-in { margin: 0 auto; }
+    .kw {
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+    }
+    .kw-sub { font-size: 11.5px; letter-spacing: 0.14em; color: color-mix(in srgb, var(--pg) 62%, var(--muted)); }
+    .car { display: flex; align-items: stretch; gap: 10px; }
+    .car-btn {
+      flex: none;
+      width: 40px;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .car-btn:hover { color: var(--pg); border-color: color-mix(in srgb, var(--pg) 60%, transparent); }
+    .car-view {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 14px;
+      background: var(--surface-2);
+      box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.7);
+    }
+    .car-track { display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .car-slide { flex: 0 0 100%; margin: 0; position: relative; }
+    .car-slide img { width: 100%; display: block; }
+    .car-cap {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      background: rgba(10, 11, 16, 0.78);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: #cfd6dd;
+    }
+    .car-cap .mono { color: var(--pg); font-size: 11.5px; }
+    .car-count {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      background: rgba(10, 11, 16, 0.78);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .scene-stage {
+      position: relative;
+      width: 740px;
+      height: 440px;
+      transform-origin: top left;
+      /* 第二章天色：与远景条雾色衔接 */
+      background: linear-gradient(180deg, #9db3ab 0%, #5c746d 46%, #3d534e 72%, #14231f 100%);
+    }
+    .sl { position: absolute; left: 50px; width: 640px; }
+    .sl img { width: 100%; display: block; }
+    .sl-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-style: normal;
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: #d5dde3;
+      background: rgba(10, 13, 18, 0.72);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .unit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .unit-stage {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 14px;
+      background: radial-gradient(120% 90% at 50% 8%, #35434e 0%, #1a222b 58%, #10151c 100%);
+    }
+    .u-in { position: relative; width: 260px; height: 230px; transform-origin: top left; }
+    .u-in img { position: absolute; will-change: left, top; filter: drop-shadow(0 5px 8px rgba(8, 20, 24, 0.4)); }
+    .u-name { margin: 8px 0 0; text-align: center; font-size: 12px; letter-spacing: 0.12em; color: var(--muted); }
+    @media (max-width: 760px) {
+      .unit-row { grid-template-columns: minmax(0, 1fr); }
+    }
+
     @media (max-width: 760px) {
       .tech-h { letter-spacing: 0.16em; }
       .tsec p { font-size: 14.5px; }
@@ -119,17 +218,53 @@
 
         <section class="tsec">
           <h3 data-zh="生产线" data-en="The pipeline">生产线</h3>
-          <p data-zh="场景从一个风格提案开始：脚本生成矢量提案图，定稿一景，其余章节按同一规格批量生产。"
-             data-en="Scenes start as proposals: a script generates vector concept art, one scene gets locked per chapter, the rest are mass-produced to the same spec."></p>
-          <p data-zh="定稿景拆成素材条——远景、中景、地表、海面各自成条，引擎里按各自的速率滑动，拼回游戏画面。"
-             data-en="A locked scene is split into strips — far, mid, ground, sea — each scrolling at its own rate in the engine, reassembling into the game frame."></p>
-          <p data-zh="音效走同一条路：脚本合成，文件名哈希做种子，重跑结果一致。中文字体按工程文本子集化，Web 端不出豆腐块。"
-             data-en="Audio follows the same pattern: script-synthesized SFX, seeded by filename hash, identical on every run. The CJK font is subsetted to the project's text, so the web build shows no tofu."></p>
-          <figure class="fig">
-            <img src="../img/works/armor-rush/pipeline.png" data-src-en="../img/works/armor-rush/pipeline_en.png" alt="提案与拆条对比" loading="lazy">
-            <figcaption class="figcap" data-zh="溺海章：提案定稿 → 拆成四层素材条（数字 = 视差速率）"
-               data-en="Drowned-city chapter: locked proposal → four parallax strips (numbers = scroll rate)"></figcaption>
-          </figure>
+
+          <p class="kw" data-zh="提案" data-en="Proposals">提案</p>
+          <div class="car" id="car">
+            <button class="car-btn mono" id="carPrev" type="button" aria-label="上一张">‹</button>
+            <div class="car-view">
+              <div class="car-track" id="carTrack">
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p1.png" alt="提案 01" loading="lazy"><figcaption class="car-cap"><span class="mono">01</span><span data-zh="锈雨废都" data-en="Rust City">锈雨废都</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p2.png" alt="提案 02" loading="lazy"><figcaption class="car-cap"><span class="mono">02</span><span data-zh="精炼所工业带" data-en="Refinery Belt">精炼所工业带</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p3.png" alt="提案 03" loading="lazy"><figcaption class="car-cap"><span class="mono">03</span><span data-zh="雪原警戒点" data-en="Snowfield Post">雪原警戒点</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p4.png" alt="提案 04" loading="lazy"><figcaption class="car-cap"><span class="mono">04</span><span data-zh="珊瑚辐合夜" data-en="Coral Night">珊瑚辐合夜</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p5.png" alt="提案 05" loading="lazy"><figcaption class="car-cap"><span class="mono">05</span><span data-zh="破晓云廊" data-en="Dawn Gallery">破晓云廊</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p6.png" alt="提案 06" loading="lazy"><figcaption class="car-cap"><span class="mono">06</span><span data-zh="赤沙矿区" data-en="Red Desert Mines">赤沙矿区</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p7.png" alt="提案 07" loading="lazy"><figcaption class="car-cap"><span class="mono">07</span><span data-zh="溺海都会" data-en="Drowned Metropolis">溺海都会</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p8.png" alt="提案 08" loading="lazy"><figcaption class="car-cap"><span class="mono">08</span><span data-zh="镜盐之原" data-en="Mirror Salt Flats">镜盐之原</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p9.png" alt="提案 09" loading="lazy"><figcaption class="car-cap"><span class="mono">09</span><span data-zh="雷暴线场" data-en="Storm Line">雷暴线场</span></figcaption></figure>
+                <figure class="car-slide"><img src="../img/works/armor-rush/proposals/p10.png" alt="提案 10" loading="lazy"><figcaption class="car-cap"><span class="mono">10</span><span data-zh="硫焰地热田" data-en="Sulfur Geothermal">硫焰地热田</span></figcaption></figure>
+              </div>
+              <span class="car-count mono" id="carCount">01 / 10</span>
+            </div>
+            <button class="car-btn mono" id="carNext" type="button" aria-label="下一张">›</button>
+          </div>
+
+          <p class="kw"><span data-zh="拆条 · 组装" data-en="Strips · Assembly">拆条 · 组装</span><span class="kw-sub" data-zh="第二章 · 精炼所" data-en="Ch.2 · Refinery">第二章 · 精炼所</span></p>
+          <div class="demo-wrap" id="refwrap" data-fit="740">
+            <div class="scene-stage fit-in" id="refstage" data-h="440">
+              <div class="sl" id="slFar"><img src="../img/works/armor-rush/ref2/far.png" alt=""><i class="sl-tag mono" data-zh="远景" data-en="Far">远景</i></div>
+              <div class="sl" id="slMid"><img src="../img/works/armor-rush/ref2/mid.png" alt=""><i class="sl-tag mono" data-zh="中景" data-en="Mid">中景</i></div>
+              <div class="sl" id="slDeck"><img src="../img/works/armor-rush/ref2/deck.png" alt=""><i class="sl-tag mono" data-zh="平台" data-en="Deck">平台</i></div>
+              <div class="sl" id="slGround"><img src="../img/works/armor-rush/ref2/ground.png" alt=""><i class="sl-tag mono" data-zh="地块" data-en="Ground">地块</i></div>
+            </div>
+          </div>
+
+          <p class="kw"><span data-zh="拆件" data-en="Parts">拆件</span><span class="kw-sub" data-zh="小怪 · BOSS" data-en="Grunt · Boss">小怪 · BOSS</span></p>
+          <div class="unit-row">
+            <div class="unit-cell">
+              <div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="walkerStage" data-h="230"></div></div>
+              <p class="u-name mono" data-zh="小怪 · 步行" data-en="Grunt · Walker">小怪 · 步行</p>
+            </div>
+            <div class="unit-cell">
+              <div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="droneStage" data-h="230"></div></div>
+              <p class="u-name mono" data-zh="小怪 · 飞行" data-en="Grunt · Drone">小怪 · 飞行</p>
+            </div>
+            <div class="unit-cell">
+              <div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="bossStage" data-h="230"></div></div>
+              <p class="u-name mono" data-zh="BOSS · 浮空驳船" data-en="Boss · Barge">BOSS · 浮空驳船</p>
+            </div>
+          </div>
         </section>
 
         <section class="tsec">
@@ -143,8 +278,8 @@
             <figcaption class="figcap" data-zh="手绘定稿整图 → 9 件（橙点 = 旋转轴，真件原色）"
                data-en="Hand-drawn original → 9 parts (orange dots = rotation axes, art colors untouched)"></figcaption>
           </figure>
-          <div class="demo-wrap" id="ikwrap">
-            <div class="demo-stage" id="ikstage"></div>
+          <div class="demo-wrap" id="ikwrap" data-fit="740">
+            <div class="demo-stage fit-in" id="ikstage" data-h="460"></div>
           </div>
         </section>
 
@@ -241,7 +376,6 @@
        坐标系：画布单位 = Godot SVG 画布 108 空间，画布中心(54,54)=机体锚点。
        轴点账与 tools/split_player_legs.py 一致；解算公式同 scripts/player/leg_ik.gd。 */
     const S = 2.4;                       // 画布单位 -> 演示台 px
-    const STAGE_W = 740, STAGE_H = 460;
     const AX = 300, AY = 300;            // 机体锚点（px）
     const GROUND_Y = 51.9;               // 接地线（锚点局部，画布单位）
     const HIP = { far: [-16.5, 3.5], near: [-7.44, 3.5] };
@@ -356,12 +490,15 @@
       ikLast = t;
     }
 
-    function fitStage() {
-      const wrap = document.getElementById('ikwrap');
-      const stage = document.getElementById('ikstage');
-      const k = Math.min(1, wrap.clientWidth / STAGE_W);
-      stage.style.transform = 'scale(' + k + ')';
-      wrap.style.height = (STAGE_H * k) + 'px';
+    function fitAll() {
+      document.querySelectorAll('[data-fit]').forEach(wrap => {
+        const st = wrap.querySelector('.fit-in');
+        if (!st) return;
+        const base = parseFloat(wrap.dataset.fit);
+        const k = Math.min(1, wrap.clientWidth / base);
+        st.style.transform = 'scale(' + k + ')';
+        wrap.style.height = (parseFloat(st.dataset.h) * k) + 'px';
+      });
     }
 
     /* ---------- 刀光演示（slash_arc.gd 的浏览器复算） ---------- */
@@ -483,8 +620,7 @@
     }
     function initIk() {
       buildRig();
-      fitStage();
-      window.addEventListener('resize', fitStage);
+      window.addEventListener('resize', fitAll);
       const wrap = document.getElementById('ikwrap');
       new IntersectionObserver(es => es.forEach(e => {
         ikVisible = e.isIntersecting;
@@ -495,13 +631,122 @@
       ikFrame(0); // 静态首帧（含 reduced-motion）
     }
 
+    /* ---------- 提案轮播：自动翻页 + 箭头 ---------- */
+    function initCarousel() {
+      const track = document.getElementById('carTrack');
+      const count = document.getElementById('carCount');
+      const car = document.getElementById('car');
+      const n = track.children.length;
+      let i = 0, timer = null, hover = false, visible = false;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const go = k => {
+        i = (k + n) % n;
+        track.style.transform = 'translateX(-' + (i * 100) + '%)';
+        count.textContent = String(i + 1).padStart(2, '0') + ' / ' + n;
+      };
+      const kick = () => {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (visible && !hover && !reduced) timer = setInterval(() => go(i + 1), 3400);
+      };
+      document.getElementById('carPrev').addEventListener('click', () => { go(i - 1); kick(); });
+      document.getElementById('carNext').addEventListener('click', () => { go(i + 1); kick(); });
+      car.addEventListener('mouseenter', () => { hover = true; kick(); });
+      car.addEventListener('mouseleave', () => { hover = false; kick(); });
+      new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; kick(); })).observe(car);
+      go(0);
+      kick();
+    }
+
+    /* ---------- 拆开 ↔ 组装 循环（舞台层与单位件共用） ---------- */
+    const easeIO = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    function makeExploder(wrap, parts, cfg) {
+      // parts: [{el, ax, ay, ex, ey, w, h}]，中心坐标；w/h=0 时不做半宽回退（层用直接 left/top）
+      const cyc = cfg.aHold + cfg.move + cfg.eHold + cfg.move;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible = false, raf = false, t0 = 0;
+      function frame(now) {
+        if (!visible) { raf = false; return; }
+        const t = ((now - t0) / 1000) % cyc;
+        for (let k = 0; k < parts.length; k++) {
+          const p = parts[k];
+          const tp = (t - k * cfg.stagger + cyc) % cyc;
+          let f;
+          if (tp < cfg.aHold) f = 0;
+          else if (tp < cfg.aHold + cfg.move) f = easeIO((tp - cfg.aHold) / cfg.move);
+          else if (tp < cfg.aHold + cfg.move + cfg.eHold) f = 1;
+          else f = 1 - easeIO((tp - cfg.aHold - cfg.move - cfg.eHold) / cfg.move);
+          p.el.style.left = (p.ax + (p.ex - p.ax) * f - p.w / 2) + 'px';
+          p.el.style.top = (p.ay + (p.ey - p.ay) * f - p.h / 2) + 'px';
+        }
+        requestAnimationFrame(frame);
+      }
+      function poseAll(f) {
+        for (const p of parts) {
+          p.el.style.left = (p.ax + (p.ex - p.ax) * f - p.w / 2) + 'px';
+          p.el.style.top = (p.ay + (p.ey - p.ay) * f - p.h / 2) + 'px';
+        }
+      }
+      return {
+        start() {
+          poseAll(reduced ? 1 : 0); // 先摆 pose：rAF 停帧时舞台也成立
+          if (reduced) return;
+          new IntersectionObserver(es => es.forEach(e => {
+            visible = e.isIntersecting;
+            if (visible && !raf) { raf = true; t0 = performance.now(); requestAnimationFrame(frame); }
+          })).observe(wrap);
+        },
+      };
+    }
+
+    /* ---------- 第二章拆条组装舞台 ---------- */
+    function initScene() {
+      const L = (id, ay, ey) => ({ el: document.getElementById(id), ax: 50, ay, ex: 50, ey, w: 0, h: 0 });
+      makeExploder(document.getElementById('refwrap'), [
+        L('slFar', 14, 0), L('slMid', 84, 146), L('slDeck', 196, 292), L('slGround', 268, 314),
+      ], { aHold: 1.3, move: 0.85, eHold: 1.7, stagger: 0.12 }).start();
+    }
+
+    /* ---------- 单位拆件（装配偏移出自 boss_2/enemy_2/enemy_drone_2 场景账） ---------- */
+    function initUnits() {
+      const P = '../img/works/armor-rush/ref2/';
+      const spec = {
+        walkerStage: { k: 2, cx: 130, cy: 116, parts: [
+          { img: 'walker_body.png', w: 112, h: 104, ox: 0, oy: -2, ex: 0, ey: -58 },
+          { img: 'walker_arm.png', w: 96, h: 56, ox: -24, oy: -6, ex: 78, ey: 44 },
+        ] },
+        droneStage: { k: 2, cx: 130, cy: 116, parts: [
+          { img: 'drone_body.png', w: 76, h: 84, ox: 0, oy: -6, ex: -16, ey: -62 },
+          { img: 'drone_arm.png', w: 64, h: 32, ox: -8, oy: -6, ex: 62, ey: 40 },
+        ] },
+        bossStage: { k: 0.8, cx: 130, cy: 120, parts: [
+          { img: 'boss_body.png', w: 240, h: 144, ox: 0, oy: 0, ex: 0, ey: -44 },
+          { img: 'boss_gun.png', w: 88, h: 26, ox: -40.8, oy: 12, ex: 84, ey: 46 },
+        ] },
+      };
+      for (const id in spec) {
+        const s = spec[id], stage = document.getElementById(id);
+        const parts = s.parts.map(p => {
+          const el = new Image(Math.round(p.w), Math.round(p.h));
+          el.src = P + p.img;
+          el.alt = '';
+          stage.appendChild(el);
+          return { el, ax: s.cx + p.ox, ay: s.cy + p.oy, ex: s.cx + p.ox + p.ex, ey: s.cy + p.oy + p.ey, w: p.w, h: p.h };
+        });
+        makeExploder(stage, parts, { aHold: 1.6, move: 0.7, eHold: 1.4, stagger: 0.16 }).start();
+      }
+    }
+
     /* ---------- 启动 ---------- */
     document.addEventListener('DOMContentLoaded', () => {
       i18n.init();
       applyRoute();
       applyLang();
       bindLightbox();
+      fitAll();
+      initCarousel();
       initIk();
+      initScene();
+      initUnits();
       initSlash();
       window.addEventListener('langchange', applyLang);
     });
