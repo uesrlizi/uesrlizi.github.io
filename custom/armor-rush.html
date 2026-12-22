@@ -140,7 +140,7 @@
     .cthumb.on { opacity: 1; border-color: color-mix(in srgb, var(--pg) 70%, transparent); }
     .cthumb img { width: 100%; display: block; }
 
-    /* ---- 流程节点：纵向 提案→拆条→组装，严格按 world_2 实装几何（视口 2400×1080 × 0.3083） ---- */
+    /* ---- 流程节点：纵向 提案→拆件→组装，几何按 world_2 实装账 ---- */
     .fnode-tag {
       margin: 26px 0 10px;
       font-size: 12.5px;
@@ -167,37 +167,23 @@
       width: 740px;
       height: 470px;
       transform-origin: top left;
-      /* 第二章天色+地块暗部：装配带(333)居中于 470，上下余幅延续雾色 */
-      background: linear-gradient(180deg, #9db3ab 0%, #6d8680 30%, #516a64 55%, #2c3f3a 74%, #17251f 100%);
+      overflow: hidden;
+      /* 天空=清屏色被 AerialFog(#93a89e) 洗后的族色，下接剖面深部。
+         账：视口 2400×1080 × 0.30833，相机 y 锁 450 → stage_y=(world_y+90)×0.30833+68.5 */
+      background: linear-gradient(180deg, #a2b5ab 0%, #93a89e 18%, #829b90 38%, #6f857b 56%, #3c4a43 76%, #1d2420 100%);
     }
     .sl { position: absolute; inset: 0; will-change: transform; }
     .lyr { position: absolute; background-repeat: repeat-x; }
-    .lyr-far { left: 0; top: 0; width: 740px; height: 225px; background-image: url(../img/works/armor-rush/ref2/far.png); background-size: 316px 225px; }
-    .lyr-mid { left: 0; top: 55px; width: 740px; height: 160px; background-image: url(../img/works/armor-rush/ref2/mid.png); background-size: 631px 160px; }
-    .lyr-deck { left: 90px; top: 110px; width: 222px; height: 8px; background-image: url(../img/works/armor-rush/ref2/deck.png); background-size: 222px 8px; }
-    .lyr-deck2 { left: 428px; top: 110px; width: 222px; height: 8px; background-image: url(../img/works/armor-rush/ref2/deck.png); background-size: 222px 8px; }
-    .scene-stage .pier {
-      position: absolute;
-      top: 118px;
-      width: 6px;
-      height: 96px;
-      background: #3d4a44;
-    }
-    .lyr-ground { left: 0; top: 184.5px; width: 740px; height: 20px; background-image: url(../img/works/armor-rush/ref2/band.png); background-size: 197px 20px; }
-    .lyr-ground2 { left: 0; top: 204.5px; width: 740px; height: 128px; background-image: url(../img/works/armor-rush/ref2/fill.png); background-size: 79px 128px; }
-    .sl-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 2;
-      font-style: normal;
-      font-size: 11.5px;
-      letter-spacing: 0.12em;
-      color: #d5dde3;
-      background: rgba(10, 13, 18, 0.72);
-      padding: 3px 9px;
-      border-radius: 7px;
-    }
+    .lyr-far { left: 0; top: -79.5px; width: 740px; height: 400.8px; background-image: url(../img/works/armor-rush/ref2/far.png); background-size: 315.7px 400.8px; }
+    .lyr-mid { left: 0; top: 151.5px; width: 740px; height: 160.3px; background-image: url(../img/works/armor-rush/ref2/mid.png); background-size: 631.5px 160.3px; }
+    /* AerialFog #93a89e：只洗远景+中景（树序在两 Strip 之后、桥墩之前），alpha 折线出自 aerial_fog.gd */
+    .lyr-fog { left: 0; top: 0; width: 740px; height: 470px; background: linear-gradient(180deg, rgba(147,168,158,.28) 0%, rgba(147,168,158,.42) 40.8%, rgba(147,168,158,.52) 61.3%, rgba(147,168,158,.52) 100%); }
+    .pier { position: absolute; top: 241px; width: 6.2px; height: 40px; background: #2c3a34; }
+    .lyr-deep { left: 0; top: 301px; width: 740px; height: 148px; background-image: url(../img/works/armor-rush/ref2/fill.png); background-size: 79px 148px; }
+    .lyr-ground { left: 0; top: 281px; width: 740px; height: 20.4px; background-image: url(../img/works/armor-rush/ref2/band.png); background-size: 197.3px 20.4px; }
+    .lyr-ground2 { left: 0; top: 301.5px; width: 740px; height: 195.5px; background: repeating-linear-gradient(180deg, rgba(26,34,29,0) 0 39px, rgba(26,34,29,.85) 39px 41px), linear-gradient(180deg, #333e38 0, #1d2420 42%, #1d2420 100%); }
+    .lyr-deck { left: 90px; top: 235.5px; width: 222px; height: 8px; background-image: url(../img/works/armor-rush/ref2/deck.png); background-size: 222px 8px; }
+    .lyr-deck2 { left: 428px; top: 235.5px; width: 222px; height: 8px; background-image: url(../img/works/armor-rush/ref2/deck.png); background-size: 222px 8px; }
     .unit-flow {
       position: relative;
       width: 740px;
@@ -324,15 +310,8 @@
           <figure class="flow-fig"><img src="../img/works/armor-rush/proposals/p2.png" alt="精炼所工业带 提案" loading="lazy"></figure>
           <div class="flow-sep mono">↓</div>
 
-          <div class="fnode-tag mono" data-zh="拆条" data-en="Strips">拆条</div>
-          <div class="demo-wrap">
-            <div class="scene-stage fit-in" data-h="470">
-              <div class="sl" style="transform:translateY(0)"><b class="lyr lyr-far"></b><i class="sl-tag mono" data-zh="远景 · 0.9" data-en="Far · 0.9">远景 · 0.9</i></div>
-              <div class="sl" style="transform:translateY(150px)"><b class="lyr lyr-mid"></b><i class="sl-tag mono" data-zh="中景 · 0.55" data-en="Mid · 0.55">中景 · 0.55</i></div>
-              <div class="sl" style="transform:translateY(326px)"><b class="lyr lyr-deck"></b><b class="lyr lyr-deck2"></b><i class="sl-tag mono" data-zh="平台" data-en="Deck">平台</i></div>
-              <div class="sl" style="transform:translateY(342px)"><b class="lyr lyr-ground"></b><b class="lyr lyr-ground2"></b><i class="sl-tag mono" data-zh="地块" data-en="Ground">地块</i></div>
-            </div>
-          </div>
+          <div class="fnode-tag mono" data-zh="拆件" data-en="Parts">拆件</div>
+          <figure class="flow-fig"><img src="../img/works/armor-rush/ref2/scene_split.png" data-src-en="../img/works/armor-rush/ref2/scene_split_en.png" alt="第二章拆件资产" loading="lazy"></figure>
           <div class="flow-sep mono">↓</div>
 
           <div class="fnode-tag mono" data-zh="组装" data-en="Assembly">组装</div>
@@ -340,17 +319,31 @@
             <div class="scene-stage fit-in" id="refstage" data-h="470">
               <div class="sl" id="slFar"><b class="lyr lyr-far"></b></div>
               <div class="sl" id="slMid"><b class="lyr lyr-mid"></b></div>
-              <div class="sl" id="slDeck"><b class="lyr lyr-deck"></b><b class="lyr lyr-deck2"></b></div>
-              <span class="pier" style="left:146px"></span>
-              <span class="pier" style="left:258px"></span>
-              <span class="pier" style="left:484px"></span>
-              <span class="pier" style="left:596px"></span>
-              <div class="sl" id="slGround"><b class="lyr lyr-ground"></b><b class="lyr lyr-ground2"></b></div>
+              <div class="lyr lyr-fog"></div>
+              <div class="sl" id="slDeck">
+                <span class="pier" style="left:108.5px"></span>
+                <span class="pier" style="left:201px"></span>
+                <span class="pier" style="left:294px"></span>
+                <span class="pier" style="left:446.5px"></span>
+                <span class="pier" style="left:539px"></span>
+                <span class="pier" style="left:632px"></span>
+                <b class="lyr lyr-deck"></b><b class="lyr lyr-deck2"></b>
+              </div>
+              <div class="sl" id="slGround"><b class="lyr lyr-deep"></b><b class="lyr lyr-ground"></b><b class="lyr lyr-ground2"></b></div>
             </div>
           </div>
 
-          <p class="kw"><span data-zh="拆件" data-en="Parts">拆件</span><span class="kw-sub" data-zh="小怪 · BOSS" data-en="Grunt · Boss">小怪 · BOSS</span></p>
+          <p class="kw"><span data-zh="单位" data-en="Units">单位</span><span class="kw-sub" data-zh="小怪 · BOSS" data-en="Grunt · Boss">小怪 · BOSS</span></p>
 
+          <div class="fnode-tag mono" data-zh="提案" data-en="Proposal">提案</div>
+          <div class="unit-row">
+            <div class="unit-cell"><div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="walkerProp" data-h="230"></div></div></div>
+            <div class="unit-cell"><div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="droneProp" data-h="230"></div></div></div>
+            <div class="unit-cell"><div class="unit-stage" data-fit="260"><div class="fit-in u-in" id="bossProp" data-h="230"></div></div></div>
+          </div>
+          <div class="flow-sep mono">↓</div>
+
+          <div class="fnode-tag mono" data-zh="拆件" data-en="Parts">拆件</div>
           <div class="demo-wrap" data-fit="740">
             <div class="unit-flow fit-in" data-h="230">
               <span class="divl" style="left:250px"></span>
@@ -835,48 +828,71 @@
       };
     }
 
-    /* ---------- 第二章组装舞台：拆条 ↔ 组装 循环（提案/拆条为上方静态节点） ----------
-       几何严格按 world_2 实装：视口 2400×1080 × 0.3083，装配带 333px 居中于 470；
-       层位 = tscn 账（远景带 -570..730 / 中景 180..700 / 浮桥顶 320..420 / 地面线 664）。 */
+    /* ---------- 第二章组装舞台：拆开 ↔ 组装 循环（提案/拆件为上方静态节点） ----------
+       几何严格按 world_2 实装：视口 2400×1080 × 0.30833，相机 y 锁 450 → stage_y=(world_y+90)×0.30833+68.5；
+       层序 = tscn 树序（远景<中景<雾<排架桥面<地块），CSS 已含装配位，ay=0。
+       拆开位：远景塔影带贴顶 / 中景 / 桥面+墩 / 地表带 / 剖面压底，五条层缘全部可读。 */
     function initScene() {
-      const layerExp = [0, 150, 326, 342];
+      const exp = [-171, 22, 120, 127];
       const parts = ['slFar', 'slMid', 'slDeck', 'slGround'].map((id, k) => ({
-        el: document.getElementById(id), useTf: true, ay: 68.5, ey: layerExp[k], st: k,
-      }));
-      document.querySelectorAll('#refstage .pier').forEach(el => parts.push({
-        el, useTf: true, ay: 68.5, ey: 342, st: 2, hx: true, // 跟平台层同相位，拆开态隐去
+        el: document.getElementById(id), useTf: true, ay: 0, ey: exp[k], st: k,
       }));
       makeExploder(document.getElementById('refwrap'), parts,
-        { aHold: 1.5, move: 0.85, eHold: 1.6, stagger: 0.12, staticF: 0 }).start();
+        { aHold: 1.5, move: 0.85, eHold: 1.6, stagger: 0.08, staticF: 0 }).start();
     }
 
-    /* ---------- 单位拆件（装配偏移出自 boss_2/enemy_2/enemy_drone_2 场景账） ---------- */
+    /* ---------- 单位提案(静置)与组装(炮管扫摆)：轴点账出自 tscn/脚本 ----------
+       美术原生朝左；臂枢 步行(−12,−2)·贴图肩点(36,8) / 浮游炮(−3.8,0)·(28,8) / BOSS炮(−51,15)·(95,20)。
+       游戏内每帧真瞄玩家(±60°)，演示取正弦扫摆；浮游炮悬停 ±8px@3rad/s、BOSS 船体 ±6px@2rad/s。 */
+    const UNIT_P = '../img/works/armor-rush/ref2/';
+    const UNIT_SPEC = {
+      walker: { cx: 130, cy: 114, sweep: { amp: 30, om: 1.26 }, parts: [
+        { img: 'walker_body.png', w: 112, h: 104, ox: 0, oy: 0 },
+        { img: 'walker_arm.png', w: 96, h: 56, ox: -48, oy: 8, hx: 72, hy: 16 },
+      ] },
+      drone: { cx: 130, cy: 110, sweep: { amp: 25, om: 1.5 }, bob: { amp: 16, om: 3 }, parts: [
+        { img: 'drone_body.png', w: 76, h: 84, ox: 0, oy: 0, mv: 1 },
+        { img: 'drone_arm.png', w: 64, h: 32, ox: -31.6, oy: 0, hx: 56, hy: 16, mv: 1 },
+      ] },
+      boss: { cx: 130, cy: 120, sweep: { amp: 25, om: 0.4 }, bob: { amp: 4.8, om: 2 }, parts: [
+        { img: 'boss_body.png', w: 240, h: 144, ox: 0, oy: 0, mv: 1 },
+        { img: 'boss_gun.png', w: 88, h: 25.6, ox: -72.8, oy: 8.8, hx: 76, hy: 16, mv: 1 },
+      ] },
+    };
+    function buildUnit(stage, key, live) {
+      const s = UNIT_SPEC[key];
+      const els = s.parts.map(p => {
+        const el = new Image(Math.round(p.w), Math.round(p.h));
+        el.src = UNIT_P + p.img;
+        el.alt = '';
+        el.style.left = (s.cx + p.ox - p.w / 2) + 'px';
+        el.style.top = (s.cy + p.oy - p.h / 2) + 'px';
+        if (p.hx != null) el.style.transformOrigin = p.hx + 'px ' + p.hy + 'px';
+        stage.appendChild(el);
+        return { el, p };
+      });
+      if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let visible = false, raf = false, t0 = 0;
+      function frame(now) {
+        if (!visible) { raf = false; return; }
+        const t = (now - t0) / 1000;
+        for (const { el, p } of els) {
+          let tf = '';
+          if (s.bob && p.mv) tf += 'translateY(' + (s.bob.amp * Math.sin(t * s.bob.om)).toFixed(2) + 'px)';
+          if (p.hx != null && s.sweep) tf += ' rotate(' + (s.sweep.amp * Math.sin(t * s.sweep.om)).toFixed(2) + 'deg)';
+          if (tf) el.style.transform = tf;
+        }
+        requestAnimationFrame(frame);
+      }
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting;
+        if (visible && !raf) { raf = true; t0 = performance.now(); requestAnimationFrame(frame); }
+      })).observe(stage);
+    }
     function initUnits() {
-      const P = '../img/works/armor-rush/ref2/';
-      const spec = {
-        walkerStage: { k: 2, cx: 130, cy: 116, parts: [
-          { img: 'walker_body.png', w: 112, h: 104, ox: 0, oy: -2, ex: 0, ey: -58 },
-          { img: 'walker_arm.png', w: 96, h: 56, ox: -24, oy: -6, ex: 78, ey: 44 },
-        ] },
-        droneStage: { k: 2, cx: 130, cy: 116, parts: [
-          { img: 'drone_body.png', w: 76, h: 84, ox: 0, oy: -6, ex: -16, ey: -62 },
-          { img: 'drone_arm.png', w: 64, h: 32, ox: -8, oy: -6, ex: 62, ey: 40 },
-        ] },
-        bossStage: { k: 0.8, cx: 130, cy: 120, parts: [
-          { img: 'boss_body.png', w: 240, h: 144, ox: 0, oy: 0, ex: 0, ey: -44 },
-          { img: 'boss_gun.png', w: 88, h: 26, ox: -40.8, oy: 12, ex: 84, ey: 46 },
-        ] },
-      };
-      for (const id in spec) {
-        const s = spec[id], stage = document.getElementById(id);
-        const parts = s.parts.map(p => {
-          const el = new Image(Math.round(p.w), Math.round(p.h));
-          el.src = P + p.img;
-          el.alt = '';
-          stage.appendChild(el);
-          return { el, ax: s.cx + p.ox, ay: s.cy + p.oy, ex: s.cx + p.ox + p.ex, ey: s.cy + p.oy + p.ey, w: p.w, h: p.h };
-        });
-        makeExploder(stage, parts, { aHold: 1.6, move: 0.7, eHold: 1.4, stagger: 0.16 }).start();
+      for (const key of ['walker', 'drone', 'boss']) {
+        buildUnit(document.getElementById(key + 'Prop'), key, false);
+        buildUnit(document.getElementById(key + 'Stage'), key, true);
       }
     }
 
