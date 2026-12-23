@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>装甲疾驰 · 李璟涵</title>
-  <meta name="description" content="装甲疾驰——技术细节：SVG 资产生产线、机甲零件拆分与两骨 IK、运行时系统与三平台工程。">
+  <meta name="description" content="装甲疾驰——技术细节：SVG 资产生产线与机甲零件拆分。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f13'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' stroke='%235eead4' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../css/style.css?v=9">
   <style>
@@ -57,9 +57,6 @@
     .g-line { position: absolute; left: 0; right: 0; height: 2px; background: rgba(10, 26, 31, 0.85); }
     .g-dash { position: absolute; left: 0; right: 0; height: 2px; opacity: 0.6;
       background: repeating-linear-gradient(90deg, rgba(233, 240, 242, 0.5) 0 36px, transparent 36px 68px); }
-
-    /* ---- 刀光演示台 ---- */
-    #slashdemo { display: block; width: 100%; }
 
     /* ---- 生产线：关键词 / 提案轮播 / 拆条舞台 / 拆件舞台 ---- */
     .fit-in { margin: 0 auto; }
@@ -162,6 +159,36 @@
       padding: 9px 0;
       user-select: none;
     }
+    /* ---- 纯白底格子（拆件 / 零件共用） ---- */
+    .agrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .acell {
+      margin: 0;
+      position: relative;
+      min-height: 168px;
+      padding: 18px 16px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .acell img { height: 118px; width: auto; max-width: 100%; object-fit: contain; display: block; }
+    .acell img.blk { width: 118px; height: 116px; object-fit: fill; }
+    .acell .piers { display: flex; gap: 44px; }
+    .acell .piers i { display: block; width: 14px; height: 106px; background: #2c3a34; }
+    .acell figcaption {
+      position: absolute;
+      left: 14px;
+      bottom: 10px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #3f4449;
+    }
+    .acell.wide { min-height: 300px; }
+    .acell.wide img { height: 262px; }
+    @media (max-width: 760px) {
+      .agrid { grid-template-columns: minmax(0, 1fr); }
+    }
     .scene-stage {
       position: relative;
       width: 740px;
@@ -189,16 +216,16 @@
       width: 740px;
       height: 230px;
       transform-origin: top left;
-      background: radial-gradient(120% 90% at 50% 8%, #35434e 0%, #1a222b 58%, #10151c 100%);
+      background: #ffffff;
     }
-    .unit-flow img { position: absolute; filter: drop-shadow(0 5px 8px rgba(8, 20, 24, 0.4)); }
+    .unit-flow img { position: absolute; filter: drop-shadow(0 3px 6px rgba(8, 20, 24, 0.18)); }
     .unit-flow .u-lab {
       position: absolute;
       top: 204px;
       transform: translateX(-50%);
       font-size: 12px;
       letter-spacing: 0.12em;
-      color: var(--muted);
+      color: #3f4449;
       white-space: nowrap;
     }
     .unit-flow .divl {
@@ -206,7 +233,7 @@
       top: 14px;
       bottom: 30px;
       width: 1px;
-      background: var(--border);
+      background: #d9dde1;
     }
     .unit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .unit-stage {
@@ -214,7 +241,7 @@
       overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
       border-radius: 14px;
-      background: radial-gradient(120% 90% at 50% 8%, #35434e 0%, #1a222b 58%, #10151c 100%);
+      background: #ffffff;
     }
     .u-in { position: relative; width: 260px; height: 230px; transform-origin: top left; }
     .u-in img { position: absolute; will-change: left, top; filter: drop-shadow(0 5px 8px rgba(8, 20, 24, 0.4)); }
@@ -311,7 +338,14 @@
           <div class="flow-sep mono">↓</div>
 
           <div class="fnode-tag mono" data-zh="拆件" data-en="Parts">拆件</div>
-          <figure class="flow-fig"><img src="../img/works/armor-rush/ref2/scene_split.png" data-src-en="../img/works/armor-rush/ref2/scene_split_en.png" alt="第二章拆件资产" loading="lazy"></figure>
+          <div class="agrid">
+            <figure class="acell"><img src="../img/works/armor-rush/ref2/far_cell.png" alt="" loading="lazy"><figcaption class="mono" data-zh="远景 · 0.9" data-en="Far · 0.9">远景 · 0.9</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/ref2/mid.png" alt="" loading="lazy"><figcaption class="mono" data-zh="中景 · 0.55" data-en="Mid · 0.55">中景 · 0.55</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/ref2/deck.png" alt="" loading="lazy"><figcaption class="mono" data-zh="高架桥面" data-en="Bridge deck">高架桥面</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/ref2/band.png" alt="" loading="lazy"><figcaption class="mono" data-zh="地块 · 边条" data-en="Tile band">地块 · 边条</figcaption></figure>
+            <figure class="acell"><img class="blk" src="../img/works/armor-rush/ref2/fill_block.png" alt="" loading="lazy"><figcaption class="mono" data-zh="地块 · 剖面" data-en="Tile fill">地块 · 剖面</figcaption></figure>
+            <figure class="acell"><span class="piers"><i></i><i></i><i></i></span><figcaption class="mono" data-zh="排架 · 桥墩" data-en="Piers">排架 · 桥墩</figcaption></figure>
+          </div>
           <div class="flow-sep mono">↓</div>
 
           <div class="fnode-tag mono" data-zh="组装" data-en="Assembly">组装</div>
@@ -380,30 +414,26 @@
 
         <section class="tsec">
           <h3 data-zh="零件拆分" data-en="Part splitting">零件拆分</h3>
-          <p data-zh="机甲手绘定稿后不整张进引擎：脚本按路径几何算出胯、膝、踝轴点，把整图拆成 9 件——躯干、臂、喷口、双腿各三节。轴点账只有一份，场景装配和 IK 代码都引用它。"
-             data-en="The hand-drawn mech never enters the engine whole: a script computes hip, knee and ankle pivots from path geometry and splits the drawing into 9 parts — torso, arm, nozzle, three bones per leg. The pivot table has a single source; the scene and the IK code both reference it."></p>
-          <p data-zh="双腿用自研两骨解析 IK 驱动：骨旋转记「相对手绘站姿的偏移」，站直时与原图零偏差。身体下沉，脚掌钉地，膝盖自动弯。下面的步行演示就是那套解算在浏览器里的复算。"
-             data-en="The legs run a hand-rolled two-bone analytic IK. Bone rotations are offsets from the drawn rest pose — standing straight matches the original art exactly. The body sinks, feet stay pinned, knees bend on their own. The walk demo below is that solver re-computed in your browser."></p>
-          <figure class="fig">
-            <img src="../img/works/armor-rush/split.png" data-src-en="../img/works/armor-rush/split_en.png" alt="机甲拆件" loading="lazy">
-            <figcaption class="figcap" data-zh="手绘定稿整图 → 9 件（橙点 = 旋转轴，真件原色）"
-               data-en="Hand-drawn original → 9 parts (orange dots = rotation axes, art colors untouched)"></figcaption>
-          </figure>
+
+          <div class="fnode-tag mono" data-zh="原画" data-en="Original">原画</div>
+          <figure class="acell wide"><img src="../img/works/armor-rush/handdrawn.png" alt="手绘定稿" loading="lazy"></figure>
+          <div class="flow-sep mono">↓</div>
+
+          <div class="fnode-tag mono" data-zh="零件" data-en="Parts">零件</div>
+          <div class="agrid">
+            <figure class="acell"><img src="../img/works/armor-rush/parts/body.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="躯干" data-en="Torso">躯干</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/arm.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="臂" data-en="Arm">臂</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/nozzle.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="喷口" data-en="Nozzle">喷口</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_far_thigh.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="远腿 · 大腿" data-en="Far · thigh">远腿 · 大腿</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_far_shin.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="远腿 · 小腿" data-en="Far · shin">远腿 · 小腿</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_far_foot.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="远腿 · 脚掌" data-en="Far · foot">远腿 · 脚掌</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_near_thigh.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="近腿 · 大腿" data-en="Near · thigh">近腿 · 大腿</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_near_shin.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="近腿 · 小腿" data-en="Near · shin">近腿 · 小腿</figcaption></figure>
+            <figure class="acell"><img src="../img/works/armor-rush/parts/leg_near_foot.svg?v=2" alt="" loading="lazy"><figcaption class="mono" data-zh="近腿 · 脚掌" data-en="Near · foot">近腿 · 脚掌</figcaption></figure>
+          </div>
+
           <div class="demo-wrap" id="ikwrap" data-fit="740">
             <div class="demo-stage fit-in" id="ikstage" data-h="460"></div>
-          </div>
-        </section>
-
-        <section class="tsec">
-          <h3 data-zh="运行时与工程" data-en="Runtime &amp; engineering">运行时与工程</h3>
-          <p data-zh="地形是纯函数：每局种子加段索引，哈希直出台阶高低，回头重走分毫不差。刷怪按玩家位移累加，敌人回收进对象池。"
-             data-en="Terrain is a pure function: a per-run seed plus segment index hashes straight into ledge heights — retrace your steps and it rebuilds identically. Spawns accrue with player displacement; enemies recycle through a pool."></p>
-          <p data-zh="特效规约一条——全用贴图素材。程序化绘制只留两个例外：刀光和喷焰。下面的刀光就是它在浏览器里的复算。"
-             data-en="One VFX rule: everything is texture assets. Procedural drawing has exactly two exceptions — the slash arc and the thruster flame. The sweep below is that arc re-computed in your browser."></p>
-          <p data-zh="三平台导出的坑都记在注释里：Web 音频总线要预先烘焙，高刷屏物理插值会闪帧，ThorVG 不吃矩形旋转。"
-             data-en="Cross-platform pitfalls live in code comments: web audio buses must be pre-baked, high-refresh physics interpolation flickers, ThorVG rejects rotated rectangles."></p>
-          <div class="demo-wrap">
-            <canvas id="slashdemo" height="240"></canvas>
           </div>
         </section>
       </div>
@@ -483,122 +513,219 @@
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     }
 
-    /* ---------- IK 步行演示（leg_ik.gd 的浏览器复算） ----------
-       坐标系：画布单位 = Godot SVG 画布 108 空间，画布中心(54,54)=机体锚点。
-       轴点账与 tools/split_player_legs.py 一致；解算公式同 scripts/player/leg_ik.gd。 */
-    const S = 2.4;                       // 画布单位 -> 演示台 px
-    const AX = 300, AY = 300;            // 机体锚点（px）
-    const GROUND_Y = 51.9;               // 接地线（锚点局部，画布单位）
-    const HIP = { far: [-16.5, 3.5], near: [-7.44, 3.5] };
-    const L1 = 20.304, L2 = 22.074;      // 大腿/小腿骨长（轴点账算出）
-    const ANKLE_UP = -7.4;               // 踩在踝正上方的固定偏移
-    const THIGH_REST = -9.9262 * Math.PI / 180;
-    const KNEE_REL_REST = 27.8687 * Math.PI / 180;
-    const STRIDE = 34, LIFT = 11, OMEGA = 6.2;
-    const BASE = { far: -4, near: 8 };
-
-    const ikRig = { els: {}, running: false };
-    let ikTime = 0, ikLast = 0, dashX = 0;
-
-    function partImg(name, w, h) {
-      const img = new Image(Math.round(w * S), Math.round(h * S));
-      img.src = PART + name;
-      return img;
-    }
-    function placeAt(img, wx, wy, px, py) {
-      // 把画布点 (px,py) 对到锚点空间点 (wx,wy)（画布单位）
-      img.style.left = (AX + (wx - px) * S) + 'px';
-      img.style.top = (AY + (wy - py) * S) + 'px';
-    }
-
-    function buildRig() {
+    /* ---------- 机甲四态演示：站立 → 滑行 → 起跳 → 落地（player.tscn / player.gd 复算） ----------
+       坐标 = Visuals 局部 px（tscn 真值；轴点是引擎里手动校准后的实际值）；K = 舞台px/局部px。
+       腿 = leg_ik.gd 同款两骨 IK：脚掌 x 恒钉 FootAnchor，机体只做纵向沉浮（crouch 0↔4），无步态。
+       喷焰 = thruster_flame.gd 三层锥程序焰（点火 14/s 熄火 6/s）；火花 = ground_sparks.gd |v|>220。 */
+    function initIk() {
       const stage = document.getElementById('ikstage');
-      const el = {};
-      const mk = (name, px, py) => {
-        const img = partImg(name, 108, 108);
-        img.style.transformOrigin = (px * S) + 'px ' + (py * S) + 'px';
-        stage.appendChild(img);
-        return img;
+      const K = 2.4, FS = 7 / 12;                // 精灵 scale 0.5833333（tscn 各 Sprite2D）
+      const AX = 310, GROUND = 404, AY = GROUND - 30.275 * K;   // 锚点=Player 原点；sole 线 30.275（tscn:179）
+      const CROP = {   // 拆件 SVG viewBox 裁剪账 [x, y, w, h, 原画布]——centered sprite：画布中心=装配锚点
+        body: [0, 2.8, 84, 64.8, 108], arm: [58.5, 66, 97.5, 49.2, 160], nozzle: [2.8, 6.2, 19.8, 19.8, 32],
+        fThigh: [28.2, 51.2, 21, 32.5, 108], fShin: [20.5, 69, 34, 37.5, 108], fFoot: [19.2, 93, 38.2, 15, 108],
+        nThigh: [37.2, 51.2, 21.2, 32.5, 108], nShin: [29.5, 69, 34, 37.5, 108], nFoot: [28.2, 93, 38.5, 15, 108],
       };
+      /* 装配账：scenes/player/player.tscn（局部 px，手调后真值） */
+      const RIG = {
+        bodyPos: [6.1795273, 0],
+        nozPivot: [-17.820473, -13],
+        nozSprite: [2.1260796, 0.54917526],
+        armPivot: [-5.750473, -24.38],
+        thruster: [-2.2386894, 3.1995962],
+        legFlame: [-2.7797232, 21.648956],
+        waistFlame: [6.94597, 1.5540298],
+        hip: { far: [-3.125002, 2.0417], near: [2.159998, 2.0417] },
+        thighOff: { far: [9.625, -2.0417], near: [4.34, -2.0417] },
+        kneeOff: [2.0417, 11.6667],
+        ankleOff: [-3.9667, 12.25],
+        shinOff: { far: [7.5833, -13.7083], near: [2.2983, -13.7083] },
+        anchor: { far: [-5.050002, 30.275], near: [0.23499823, 30.275] },
+        soleAlign: { far: [-11.55, 30.275], near: [-6.265, 30.275] },
+      };
+      const ANKLE_UP = -4.3167;
+      const THIGH_REST = -9.9262, KNEE_REL_REST = 27.8687;
+      const L1 = Math.hypot(RIG.kneeOff[0], RIG.kneeOff[1]), L2 = Math.hypot(RIG.ankleOff[0], RIG.ankleOff[1]);
+      /* 运动账：scripts/core/balance/balance_player.gd */
+      const MOVE_SPEED = 600, ACCEL = 1800, JUMP_V = 450, G_UP = 1200, G_DOWN = 800;
+      const CROUCH_H = 4.0, DOWN_R = 30, UP_R = 6, EXT_R = JUMP_V * 0.1;
+      const NOZ_SWING = 35, NOZ_TURN = 240;
+      const FL = { main: 0.5, leg: 1.0, fall: 0.45, atk: 14, rel: 6, LEN: 26 };
+      const SPARK_MIN = 220;
+      const T_APEX = JUMP_V / G_UP, T_FALL = Math.sqrt(2 * (JUMP_V * JUMP_V / 2 / G_UP) / G_DOWN);
+      const T_STAND = 2.0, T_SLIDE = 3.0, T_LAND = 0.9, T_AIR = T_APEX + T_FALL;
+      const CYCLE = T_STAND + T_SLIDE + T_AIR + T_LAND;
+      const D2R = Math.PI / 180;
+      const px = v => v.toFixed(2) + 'px';
 
-      // 六骨件平铺定位：轴点=各自画布坐标，旋转=解算器给出的增量
-      el.thighF = mk('leg_far_thigh.svg', 37.5, 57.5);
-      el.shinF = mk('leg_far_shin.svg', 41.0, 77.5);
-      el.footF = mk('leg_far_foot.svg', 34.2, 105.9);
-      el.body = mk('body.svg', 54, 54);
-      placeAt(el.body, 0, 0, 54, 54);
-      el.nozzle = partImg('nozzle.svg', 32, 32);
-      el.nozzle.style.transformOrigin = '50% 50%';
-      placeAt(el.nozzle, -39.17, -19.58, 16, 16);
-      stage.appendChild(el.nozzle);
-      el.arm = partImg('arm.svg', 160, 160);
-      el.arm.style.transformOrigin = '50% 50%';
-      placeAt(el.arm, -20.46, -41.80, 80, 80);
-      stage.appendChild(el.arm);
-      el.thighN = mk('leg_near_thigh.svg', 46.56, 57.5);
-      el.shinN = mk('leg_near_shin.svg', 50.06, 77.5);
-      el.footN = mk('leg_near_foot.svg', 43.26, 105.9);
+      const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; stage.appendChild(e); return e; };
+      function partImg(crop, name, centerLocal, parent) {  // trim 件：画布中心对到装配点（centered sprite 账）
+        const w = Math.round(crop[2] * FS * K), h = Math.round(crop[3] * FS * K);
+        const img = new Image(w, h);
+        img.src = PART + name + '?v=2'; img.alt = '';
+        img.style.cssText = 'max-width:none;left:' + px(centerLocal[0] * K + (crop[0] - crop[4] / 2) * FS * K) +
+          ';top:' + px(centerLocal[1] * K + (crop[1] - crop[4] / 2) * FS * K) + ';';
+        parent.appendChild(img);
+        return img;
+      }
+      function pivotNode(pos, parent) {  // 零尺寸骨节点：origin=自身原点，旋转层级同 Godot
+        const d = document.createElement('div');
+        d.style.cssText = 'position:absolute;left:' + px(pos[0] * K) + ';top:' + px(pos[1] * K) + ';transform-origin:0 0;';
+        parent.appendChild(d);
+        return d;
+      }
+      function flameCanvas(pos, baseDeg, parent) {  // 程序焰画布：+Y 喷
+        const cv = document.createElement('canvas');
+        cv.width = 48; cv.height = 112;
+        cv.style.cssText = 'position:absolute;left:' + px(pos[0] * K - 24) + ';top:' + px(pos[1] * K - 8) +
+          ';transform:rotate(' + baseDeg + 'deg);transform-origin:24px 8px;';
+        parent.appendChild(cv);
+        return cv;
+      }
 
-      // 地面线 + 滚动虚线
-      const line = document.createElement('div');
-      line.className = 'g-line';
-      line.style.top = (AY + GROUND_Y * S) + 'px';
-      stage.appendChild(line);
-      const dash = document.createElement('div');
-      dash.className = 'g-dash';
-      dash.style.top = (AY + GROUND_Y * S + 10) + 'px';
-      stage.appendChild(dash);
-      ikRig.dash = dash;
-      ikRig.els = el;
-    }
+      // 装配（DOM 序 = tscn 树序：喷口+主焰 → 腿焰 → 腰焰 → 地面 → 双腿 → 本体 → 臂 → 火花）
+      const vis = mk('div');
+      vis.style.cssText = 'position:absolute;left:' + AX + 'px;top:' + AY + 'px;transform-origin:0 0;';
+      const noz = pivotNode(RIG.nozPivot, vis);
+      partImg(CROP.nozzle, 'nozzle.svg', RIG.nozSprite, noz);
+      const fMain = flameCanvas(RIG.thruster, 35, noz);
+      const fLeg = flameCanvas(RIG.legFlame, 90, vis);
+      const fWaist = flameCanvas(RIG.waistFlame, -90, vis);
+      const line = mk('div', 'g-line'); line.style.top = px(GROUND);
+      const dash = mk('div', 'g-dash'); dash.style.top = px(GROUND + 10);
+      const leg = {};
+      for (const s of ['far', 'near']) {
+        const pre = s === 'far' ? 'leg_far' : 'leg_near';
+        leg['foot' + s] = partImg(CROP[s[0] + 'Foot'], pre + '_foot.svg', [0, 0], vis);
+        const hip = pivotNode(RIG.hip[s], vis); leg['hip' + s] = hip;
+        partImg(CROP[s[0] + 'Thigh'], pre + '_thigh.svg', RIG.thighOff[s], hip);
+        const knee = pivotNode(RIG.kneeOff, hip); leg['knee' + s] = knee;
+        partImg(CROP[s[0] + 'Shin'], pre + '_shin.svg', RIG.shinOff[s], knee);
+      }
+      partImg(CROP.body, 'body.svg', RIG.bodyPos, vis);
+      const arm = pivotNode(RIG.armPivot, vis);
+      partImg(CROP.arm, 'arm.svg', [0, 0], arm);
+      const sparks = mk('canvas');
+      sparks.width = 740; sparks.height = 460;
+      sparks.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
 
-    function solveLeg(side, phase, crouch) {
-      // 脚掌目标（锚点局部，画布单位）：步态 = -stride·cosφ，摆动相抬脚
-      const fx = BASE[side] - STRIDE * Math.cos(phase);
-      const fy = (GROUND_Y - crouch) - Math.max(0, Math.sin(phase)) * LIFT;
-      const sole = [fx, fy];
-      const ankleT = [fx, fy + ANKLE_UP];
-      const hip = HIP[side];
-      const dx = ankleT[0] - hip[0], dy = ankleT[1] - hip[1];
-      const raw = Math.hypot(dx, dy);
-      if (raw < 0.001) return;
-      const d = Math.min(Math.max(raw, Math.abs(L1 - L2) + 0.01), L1 + L2 - 0.01);
-      const ux = dx / raw, uy = dy / raw;
-      const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
-      const h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
-      const kx = hip[0] + ux * a + uy * h;   // bend_sign=+1：膝弯朝机头
-      const ky = hip[1] + uy * a - ux * h;
-      const thighAbs = Math.atan2(ky - hip[1], kx - hip[0]) - Math.PI / 2;
-      const shinAbs = Math.atan2(ankleT[1] - ky, ankleT[0] - kx) - Math.PI / 2;
-      return { sole, knee: [kx, ky], thighAbs, shinAbs };
-    }
+      // 腿解算（leg_ik.gd:51-79 同式；bend_sign=+1，膝弯朝机头）
+      function solveLeg(s, crouch) {
+        const sole = [RIG.anchor[s][0], 30.275 - crouch];
+        const ankle = [sole[0], sole[1] + ANKLE_UP];
+        const hip = RIG.hip[s];
+        const dx = ankle[0] - hip[0], dy = ankle[1] - hip[1], raw = Math.hypot(dx, dy);
+        if (raw < 0.001) return;
+        const d = Math.min(Math.max(raw, Math.abs(L1 - L2) + 0.01), L1 + L2 - 0.01);
+        const ux = dx / raw, uy = dy / raw;
+        const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+        const h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
+        const kx = hip[0] + ux * a + uy * h, ky = hip[1] + uy * a - ux * h;
+        const thighAbs = Math.atan2(ky - hip[1], kx - hip[0]) - Math.PI / 2;
+        const shinAbs = Math.atan2(ankle[1] - ky, ankle[0] - kx) - Math.PI / 2;
+        leg['hip' + s].style.transform = 'rotate(' + (thighAbs / D2R - THIGH_REST).toFixed(3) + 'deg)';
+        leg['knee' + s].style.transform = 'rotate(' + ((shinAbs - thighAbs) / D2R - KNEE_REL_REST).toFixed(3) + 'deg)';
+        const im = leg['foot' + s];
+        const c = CROP[s[0] + 'Foot'];
+        const fx = sole[0] - RIG.soleAlign[s][0], fy = sole[1] - RIG.soleAlign[s][1];
+        im.style.left = px(fx * K + (c[0] - c[4] / 2) * FS * K);
+        im.style.top = px(fy * K + (c[1] - c[4] / 2) * FS * K);
+      }
 
-    function ikFrame(t) {
-      const el = ikRig.els;
-      const phase = ikTime * OMEGA;
-      const crouch = 2.2 + 2.8 * (1 - Math.cos(2 * phase)) / 2;
-      const deg = r => (r * 180 / Math.PI) + 'deg';
+      // 焰（thruster_flame.gd:55-73：三层锥 + 抖动，加色混合）
+      const cone = (c, w, l, sway, fill) => { c.fillStyle = fill; c.beginPath();
+        c.moveTo(-w, 0); c.lineTo(w, 0); c.lineTo(sway, l); c.closePath(); c.fill(); };
+      function drawFlame(cv, st, sx, sy, now) {
+        const c = cv.getContext('2d');
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 48, 112);
+        if (st.lvl <= 0.01) return;
+        const flick = 1 + 0.16 * Math.sin(now * 47) + 0.1 * Math.sin(now * 89 + 1.7);
+        const sway = 1.6 * Math.sin(now * 61 + 0.6) * st.lvl, L = FL.LEN * st.lvl * flick;
+        c.setTransform(sx * K, 0, 0, sy * K, 24, 8);
+        c.globalCompositeOperation = 'lighter';
+        cone(c, 5.5, L, sway, 'rgba(255,128,31,' + (0.42 * st.lvl).toFixed(3) + ')');
+        cone(c, 3.4, L * 0.78, sway * 0.7, 'rgba(255,194,71,' + (0.7 * st.lvl).toFixed(3) + ')');
+        cone(c, 1.9, L * 0.52, sway * 0.45, 'rgba(255,222,133,' + (0.95 * st.lvl).toFixed(3) + ')');
+      }
+      const em = t => ({ lvl: 0, target: t });
+      const F = { main: em(0), leg: em(0), waist: em(0) };
+      const approach = (st, dt) => { st.lvl = Math.max(0, Math.min(st.lvl + (st.target > st.lvl ? FL.atk : -FL.rel) * dt, 1.5)); };
 
-      const far = solveLeg('far', phase + Math.PI, crouch);
-      const near = solveLeg('near', phase, crouch);
-      el.thighF.style.transform = 'rotate(' + deg(far.thighAbs - THIGH_REST) + ')';
-      el.shinF.style.transform = 'rotate(' + deg((far.shinAbs - far.thighAbs) - KNEE_REL_REST) + ')';
-      placeAt(el.thighF, HIP.far[0], HIP.far[1], 37.5, 57.5);
-      placeAt(el.shinF, far.knee[0], far.knee[1], 41.0, 77.5);
-      placeAt(el.footF, far.sole[0], far.sole[1], 34.2, 105.9);
-      el.thighN.style.transform = 'rotate(' + deg(near.thighAbs - THIGH_REST) + ')';
-      el.shinN.style.transform = 'rotate(' + deg((near.shinAbs - near.thighAbs) - KNEE_REL_REST) + ')';
-      placeAt(el.thighN, HIP.near[0], HIP.near[1], 46.56, 57.5);
-      placeAt(el.shinN, near.knee[0], near.knee[1], 50.06, 77.5);
-      placeAt(el.footN, near.sole[0], near.sole[1], 43.26, 105.9);
+      // 滑行火花（ground_sparks.gd）
+      const spk = []; const spc = sparks.getContext('2d');
+      function sparkUpdate(v, dt) {
+        if (v > SPARK_MIN && Math.random() < dt * 60)
+          spk.push({ x: AX + 5.532118 * K + (Math.random() * 6 - 3), y: GROUND - 1.5,   // SlideSparks (5.53, 29.67) 贴地
+                     vx: -(v * 0.4 + Math.random() * v * 0.3) * K * 0.3,
+                     vy: -(40 + Math.random() * 120) * 0.5, life: 0.3 + Math.random() * 0.25 });
+        spc.clearRect(0, 0, 740, 460);
+        for (let i = spk.length - 1; i >= 0; i--) {
+          const p = spk[i];
+          p.life -= dt;
+          if (p.life <= 0) { spk.splice(i, 1); continue; }
+          p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          spc.fillStyle = p.life > 0.25 ? 'rgba(240,244,246,.9)' : 'rgba(255,178,92,.8)';
+          spc.fillRect(p.x, p.y, 3, 2);
+        }
+      }
 
-      el.arm.style.transform = 'rotate(' + (-4 + 2.5 * Math.sin(t * 1.1)) + 'deg)';
-      el.nozzle.style.transform = 'rotate(' + (20 * Math.sin(t * 0.85)) + 'deg)';
-
-      // 地面滚动与步速一致：v = stride·ω·2/π
-      dashX = (dashX - STRIDE * OMEGA * 2 / Math.PI * S * (t - ikLast)) % 68;
-      ikRig.dash.style.backgroundPositionX = dashX + 'px';
-      ikLast = t;
+      // 状态机：站立→滑行→起跳→落地 循环（player.gd:270-300,319-357）
+      let nozRot = 0, crouch = 0, v = 0, scrollX = 0, last = 0, raf = false, visible = false, clock = 0;
+      const to90 = (cur, tgt, dt) => cur + Math.max(-NOZ_TURN * dt, Math.min(NOZ_TURN * dt, tgt - cur));
+      function update(t, dt, now) {
+        t %= CYCLE;
+        const ph = t < T_STAND ? 'stand' : t < T_STAND + T_SLIDE ? 'slide'
+                 : t < T_STAND + T_SLIDE + T_AIR ? 'air' : 'land';
+        const ts = t < T_STAND ? t : t < T_STAND + T_SLIDE ? t - T_STAND
+                 : t < T_STAND + T_SLIDE + T_AIR ? t - T_STAND - T_SLIDE : t - T_STAND - T_SLIDE - T_AIR;
+        let h = 0, vy = 0;
+        if (ph === 'stand') { v = 0; crouch += (0 - crouch) * (1 - Math.exp(-UP_R * dt)); }
+        else if (ph === 'slide') { v = Math.min(MOVE_SPEED, ACCEL * ts); crouch += (CROUCH_H - crouch) * (1 - Math.exp(-DOWN_R * dt)); }
+        else if (ph === 'air') {
+          v = Math.max(0, v - ACCEL * dt);
+          if (ts <= T_APEX) { vy = -JUMP_V + G_UP * ts; h = JUMP_V * ts - G_UP * ts * ts / 2; }
+          else { vy = G_DOWN * (ts - T_APEX); h = JUMP_V * JUMP_V / 2 / G_UP - G_DOWN * (ts - T_APEX) * (ts - T_APEX) / 2; }
+          crouch += (0 - crouch) * (1 - Math.exp(-EXT_R * dt));   // 空中伸腿
+        } else {
+          v = 0;
+          const tgt = crouch < CROUCH_H - 0.1 ? CROUCH_H : 0;     // 快蹲到底再慢起
+          crouch += (tgt - crouch) * (1 - Math.exp(-(tgt > crouch ? DOWN_R : UP_R) * dt));
+        }
+        // 喷口摆角（240°/s 限速）：滑行 +35 抬向正后；下落 −35 压向正下
+        const nozTgt = ph === 'slide' ? NOZ_SWING : (ph === 'air' && vy > 20 ? -NOZ_SWING : 0);
+        nozRot = to90(nozRot, nozTgt, dt);
+        // 焰档：滑行=主焰0.5+腿焰1.0；下落反推0.45；惯性上升熄火；站立待机排汽
+        F.main.target = F.leg.target = F.waist.target = 0;
+        if (ph === 'slide') { F.main.target = FL.main; F.leg.target = FL.leg; }
+        else if (ph === 'air' && vy > 20) F.main.target = FL.fall;
+        if (ph === 'stand' && ts > 0.7 && ts < 1.1)
+          F.main.target = Math.max(F.main.target, 0.35 * Math.sin(Math.PI * (ts - 0.7) / 0.4));
+        approach(F.main, dt); approach(F.leg, dt); approach(F.waist, dt);
+        vis.style.transform = 'translateY(' + ((crouch - h) * K).toFixed(2) + 'px)';
+        noz.style.transform = 'rotate(' + nozRot.toFixed(2) + 'deg)';
+        solveLeg('far', crouch); solveLeg('near', crouch);
+        drawFlame(fMain, F.main, 0.7, 1, now);
+        drawFlame(fLeg, F.leg, 0.5, 0.8, now);
+        drawFlame(fWaist, F.waist, 0.5, 0.8, now);
+        sparkUpdate(ph === 'slide' ? v : 0, dt);
+        scrollX = (scrollX - v * K * dt) % 68;
+        dash.style.backgroundPositionX = scrollX.toFixed(1) + 'px';
+      }
+      function loop(now) {
+        if (!visible) { raf = false; return; }
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now; clock += dt;
+        update(clock, dt, now / 1000);
+        requestAnimationFrame(loop);
+      }
+      update(0, 0, 0);   // 静态首帧（含 reduced-motion）
+      window.addEventListener('resize', fitAll);
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting;
+        if (visible && !raf && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          raf = true; last = performance.now(); requestAnimationFrame(loop);
+        }
+      })).observe(stage);
     }
 
     function fitAll() {
@@ -612,137 +739,6 @@
       });
     }
 
-    /* ---------- 刀光演示（slash_arc.gd 的浏览器复算） ---------- */
-    function initSlash() {
-      const cv = document.getElementById('slashdemo');
-      const ctx = cv.getContext('2d');
-      const SQ = 0.45;                       // y 向压扁（贴地横扫投影）
-      const R = 118, THICK = 30;
-      // 三段斩：下劈 → 反手回撩 → 大横扫
-      const T = [
-        { t: 'idle', d: 0.6 }, { t: 'swing', from: -125, to: 35, d: 0.36 },
-        { t: 'hold', d: 0.45 }, { t: 'idle', d: 0.22 },
-        { t: 'swing', from: 35, to: 200, d: 0.36 }, { t: 'hold', d: 0.45 },
-        { t: 'idle', d: 0.22 }, { t: 'swing', from: -170, to: 60, d: 0.44 },
-        { t: 'hold', d: 0.55 }, { t: 'idle', d: 1.1 },
-      ];
-      const TOTAL = T.reduce((s, x) => s + x.d, 0);
-      let running = false, last = 0, acc = 0;
-
-      function sizeCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const w = cv.clientWidth || cv.parentElement.clientWidth;
-        cv.style.height = '240px';
-        cv.width = Math.round(w * dpr);
-        cv.height = Math.round(240 * dpr);
-      }
-
-      function draw(cycleT) {
-        const dpr = window.devicePixelRatio || 1;
-        const w = cv.width / dpr, h = 240;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        const px = w * 0.34, py = h * 0.62;
-
-        // 挥砍平面参考椭圆
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.scale(1, SQ);
-        ctx.strokeStyle = 'rgba(141,149,168,0.10)';
-        ctx.setLineDash([3, 7]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, R, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        // 解时间线 → (from, head, alpha)
-        let from = 0, head = 0, alpha = 0, tt = cycleT % TOTAL, seg = null;
-        for (const x of T) {
-          if (tt < x.d) { seg = x; break; }
-          tt -= x.d;
-        }
-        if (seg.t === 'idle') { alpha = 0; }
-        else if (seg.t === 'swing') {
-          const k = tt / seg.d;
-          const e = 1 - Math.pow(1 - k, 3);       // easeOutCubic
-          from = seg.from; head = seg.from + (seg.to - seg.from) * e; alpha = 1;
-        } else { // hold：弧长封顶，整弧衰减
-          from = seg.from; head = seg.to; alpha = Math.exp(-tt / 0.22);
-        }
-
-        if (alpha > 0.01) {
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.scale(1, SQ);
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.lineCap = 'round';
-          const span = (head - from) * Math.PI / 180;
-          const rad = d => d * Math.PI / 180;
-          const step = 2;
-          let prevX = Math.cos(rad(from)) * R, prevY = Math.sin(rad(from)) * R;
-          for (let th = from + step; th <= head + 0.01; th += step) {
-            const x = Math.cos(rad(th)) * R, y = Math.sin(rad(th)) * R;
-            const done = (head - th) * Math.PI / 180;            // 距刃口的弧长
-            let b = 1 - done / Math.max(span, 0.01);
-            b = 0.12 + 0.88 * Math.pow(Math.max(b, 0), 1.6);     // 刃口最亮，尾部渐冷
-            const dim = 1 - 0.25 * Math.max(0, -Math.sin(rad(th))); // 绕到身后那侧压暗
-            const a = alpha * b * dim;
-            ctx.strokeStyle = 'rgba(51,166,255,' + (a * 0.30).toFixed(3) + ')';
-            ctx.lineWidth = THICK;
-            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
-            ctx.strokeStyle = 'rgba(230,252,255,' + (a * 0.85).toFixed(3) + ')';
-            ctx.lineWidth = THICK * 0.34;
-            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
-            prevX = x; prevY = y;
-          }
-          ctx.restore();
-        }
-      }
-
-      function loop(t) {
-        if (!running) return;
-        const dt = Math.min((t - last) / 1000, 0.05);
-        last = t; acc += dt;
-        draw(acc);
-        requestAnimationFrame(loop);
-      }
-      function start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
-      function stop() { running = false; }
-
-      sizeCanvas();
-      window.addEventListener('resize', sizeCanvas);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        draw(0.9); // 静态：定格第一段收势
-      } else {
-        new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()))
-          .observe(cv);
-      }
-    }
-
-    /* ---------- IK 演示主循环 ---------- */
-    let ikVisible = false, rafOn = false;
-    function ikLoop(t) {
-      if (!ikVisible) { rafOn = false; return; }
-      const dt = Math.min((t - ikLast) / 1000, 0.05);
-      ikLast = t / 1000; ikTime += dt;
-      ikFrame(t / 1000);
-      requestAnimationFrame(ikLoop);
-    }
-    function initIk() {
-      buildRig();
-      window.addEventListener('resize', fitAll);
-      const wrap = document.getElementById('ikwrap');
-      new IntersectionObserver(es => es.forEach(e => {
-        ikVisible = e.isIntersecting;
-        if (ikVisible && !rafOn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          rafOn = true; ikLast = performance.now() / 1000; requestAnimationFrame(ikLoop);
-        }
-      })).observe(wrap);
-      ikFrame(0); // 静态首帧（含 reduced-motion）
-    }
-
-    /* ---------- 提案轮播：自动翻页 + 箭头 + 缩略图条 ---------- */
     function initCarousel() {
       const track = document.getElementById('carTrack');
       const count = document.getElementById('carCount');
@@ -907,7 +903,6 @@
       initIk();
       initScene();
       initUnits();
-      initSlash();
       window.addEventListener('langchange', applyLang);
     });
   </script>
