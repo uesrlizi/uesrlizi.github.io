@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>归鞘 · 李璟涵</title>
+  <meta name="description" content="归鞘——技术细节：场景资产一览与纸偶程序动画。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f13'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' stroke='%235eead4' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css?v=9">
+  <style>
+    /* ---- 技术细节板块（页内样式，制式沿用 armor-rush 页） ---- */
+    .tech { margin-top: 36px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .tech-h {
+      margin: 24px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--pg);
+    }
+    .tsec { margin-top: 34px; }
+    .tsec h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+    .kw {
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+    }
+    .kw-sub { font-size: 11.5px; letter-spacing: 0.14em; color: color-mix(in srgb, var(--pg) 62%, var(--muted)); }
+    /* ---- 透明棋盘格底格子（场景资产 / 纸偶零件共用；题注落格底暗面） ---- */
+    .agrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 12px; }
+    .acell {
+      margin: 0;
+      position: relative;
+      min-height: 168px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: repeating-conic-gradient(#d9d9d9 0 25%, #ffffff 0 50%) 0 0 / 16px 16px;
+    }
+    .acell img { height: 118px; width: auto; max-width: 100%; object-fit: contain; display: block; }
+    .acell figcaption {
+      position: absolute;
+      left: 2px;
+      top: 100%;
+      margin-top: 9px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .agrid + .kw { margin-top: 32px; }
+    @media (max-width: 760px) {
+      .agrid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ---- 舞台通用卡框 ---- */
+    .demo-wrap {
+      margin: 18px 0 4px;
+      border: 1px solid color-mix(in srgb, var(--pg) 24%, transparent);
+      border-radius: 14px;
+      background:
+        radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--pg) 5%, transparent), transparent 60%),
+        #0d0f15;
+      overflow: hidden;
+      box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.7);
+    }
+    .fit-in { margin: 0 auto; position: relative; transform-origin: top left; }
+    .sky { position: absolute; left: 0; top: 0; width: 740px; height: 392px;
+      background-image: url(../img/works/gui-qiao/tech/world/sky_day.svg);
+      background-size: auto 100%; background-repeat: repeat-x; }
+    .band { position: absolute; left: 0; right: 0; top: 392px; bottom: 0;
+      background: linear-gradient(180deg, #d8d2c6 0%, #cec8bb 60%, #c2bcae 100%); }
+
+    /* ---- 纸偶演示舞台：装配账=player.tscn，运动账=rig.gd + actor.gd（K=150px/m，pixel_size 0.0042） ---- */
+    .rig-stage { width: 740px; height: 450px; overflow: hidden; }
+    .rig-stage .band { top: 376px; }
+    .rig-stage .sky { height: 376px; }
+    .g-line { position: absolute; left: 0; right: 0; top: 376px; height: 2px; background: rgba(52, 58, 64, 0.8); z-index: 2; }
+    .g-dash { position: absolute; left: 0; right: 0; top: 384px; height: 2px; opacity: 0.5; z-index: 2;
+      background: repeating-linear-gradient(90deg, rgba(70, 76, 84, 0.55) 0 3px, transparent 3px 168px); }
+    .body0 { position: absolute; left: 310px; top: 376px; width: 0; height: 0; transform-origin: 0 0; }
+    .body0 img { position: absolute; max-width: none; will-change: transform; pointer-events: none; user-select: none;
+      -webkit-user-drag: none; filter: drop-shadow(0 4px 6px rgba(60, 58, 50, 0.18)); }
+    .chshadow { position: absolute; left: 311px; top: 372.5px; width: 106px; height: 7px; border-radius: 50%;
+      background: rgba(74, 85, 96, 0.18); }   /* tscn blob shadow: 0.71×0.18m @x+0.36，15° 俯角投影 */
+
+    @media (max-width: 760px) {
+      .tech-h { letter-spacing: 0.16em; }
+    }
+  </style>
+</head>
+<body data-page="detail" data-accent="violet" data-title-key="page.works">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-top mono" href="ai-art.html" data-i18n="detail.backList">← 返回列表</a>
+      <span class="push"></span>
+      <button id="lang-toggle" class="lang-toggle mono" type="button" onclick="i18n.toggle()">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail">
+      <p class="meta mono">
+        <span>2026 / 09</span><span class="dot">·</span>
+        <span class="type" data-zh="游戏" data-en="Game">游戏</span><span class="dot">·</span>
+        <span data-zh="独立开发" data-en="Solo Developer">独立开发</span>
+      </p>
+      <h1 data-zh="归鞘" data-en="归鞘">归鞘</h1>
+      <p class="lead" data-zh="2.5D 横版冒险，AI 手写 SVG 矢量图当 3D 精灵，立体拼装成场景。个人 + AI 开发。"
+         data-en="A 2.5D side-scrolling adventure; AI hand-writes SVG vector art used as 3D sprites, assembled into scenes. Built solo with AI."></p>
+
+      <div class="video-wrap">
+        <iframe src="https://player.bilibili.com/player.html?bvid=BV1KpaZ6xEXu&page=1&high_quality=1&autoplay=0&danmaku=0"
+                scrolling="no" frameborder="0" allowfullscreen
+                allow="fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-links mono">
+        <a href="https://www.bilibili.com/video/BV1KpaZ6xEXu" target="_blank" rel="noopener"
+           data-zh="在 Bilibili 打开 ▸" data-en="Open on Bilibili ▸"></a>
+      </p>
+
+      <div class="gallery">
+        <img src="../img/works/gui-qiao/1.jpg" alt="归鞘 screenshot" loading="lazy">
+        <img src="../img/works/gui-qiao/2.jpg" alt="归鞘 screenshot" loading="lazy">
+        <img src="../img/works/gui-qiao/3.jpg" alt="归鞘 screenshot" loading="lazy">
+        <img src="../img/works/gui-qiao/4.jpg" alt="归鞘 screenshot" loading="lazy">
+        <img src="../img/works/gui-qiao/5.jpg" alt="归鞘 screenshot" loading="lazy">
+        <img src="../img/works/gui-qiao/6.jpg" alt="归鞘 screenshot" loading="lazy">
+      </div>
+
+      <div class="detail-body">
+        <p data-zh="个人 + AI 开发的 2.5D 横版冒险，玩法近乎走路模拟器：操控角色在城市里观光，遭遇敌人时战斗全自动进行，没有操作，看就好。"
+           data-en="Built solo with AI: a 2.5D side-scrolling adventure, close to a walking simulator — you walk the character around the city sightseeing; combat runs fully automatically. Nothing to operate, just watch."></p>
+        <p data-zh="玩法由本人设计并迭代，视觉风格由本人定调；场景由 AI 手写 SVG 矢量图，作 3D 精灵立体组装成 2.5D 场景，矢量画风打 3D 灯光。"
+           data-en="Gameplay designed and iterated by me; visual style set by me; scenes hand-written by AI as SVG vector art, used as 3D sprites assembled into 2.5D scenes with a vector-art look and 3D lights."></p>
+        <p data-zh="2.5D 场景是最难也最得意的部分：这种做法没有常见先例，AI 很容易做偏，装配状况不断。对策是制定并迭代生成规范：要求 AI 自己算几何，摄像机能看到的每个面都必须覆盖；验收直接玩直接看，AI 修不动的场景手动挪移调整。"
+           data-en="The 2.5D scenes were the hardest and proudest part: no common precedent for the approach, so the AI drifts easily and assembly kept hitting problems. The answer was a generation spec, defined and iterated: the AI runs its own geometry checks, every face the camera can see must be covered; acceptance was playing and looking, and scenes the AI couldn't fix I moved by hand."></p>
+        <p data-zh="人物与特效同为 AI 生成：人物迭代数版不满意，接受能看的版本继续推进；特效未逐一核对。项目现状是搁置——本为摸索管线而做，想继续时再产场景或调玩法。"
+           data-en="Characters and VFX were AI-generated too: several rounds of characters still unsatisfying, so a presentable version went in; VFX not checked one by one. Shelved now — the project existed to probe the pipeline; more scenes or a gameplay pass when I pick it up again."></p>
+      </div>
+
+      <div class="tech">
+        <h2 class="tech-h" data-zh="技术细节" data-en="ENGINEERING NOTES">技术细节</h2>
+
+        <section class="tsec">
+          <h3 data-zh="场景" data-en="Scenes">场景</h3>
+
+          <p class="kw"><span data-zh="资产" data-en="Assets">资产</span><span class="kw-sub" data-zh="神社 · 商店街 · 团地 · 姑苏行 · 铁道" data-en="Shrine · Shops · Danchi · Suzhou · Railway">神社 · 商店街 · 团地 · 姑苏行 · 铁道</span></p>
+          <div class="agrid">
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/torii.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="鸟居 · 6.4m" data-en="Torii · 6.4m">鸟居 · 6.4m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/roumon.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="楼门 · 7.5m" data-en="Gatehouse · 7.5m">楼门 · 7.5m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/haiden.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="拜殿 · 5.9m" data-en="Hall · 5.9m">拜殿 · 5.9m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/chouchin.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="提灯 · 2.7m" data-en="Lantern · 2.7m">提灯 · 2.7m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/c1.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="店面 c1 · 7.7m" data-en="Shopfront c1 · 7.7m">店面 c1 · 7.7m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/kei_car.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="轻自动车 · 1.8m" data-en="Kei car · 1.8m">轻自动车 · 1.8m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/danchi_slab_a.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="板楼 · 14.9m" data-en="Slab · 14.9m">板楼 · 14.9m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/gate_portal.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="门楼 · 4.4m" data-en="Gate · 4.4m">门楼 · 4.4m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/bld_white_a.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="白墙民居 · 4.8m" data-en="White house · 4.8m">白墙民居 · 4.8m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/moon_gate.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="月亮门 · 4.8m" data-en="Moon gate · 4.8m">月亮门 · 4.8m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/train_head.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="列车头 · 3.0m" data-en="Train head · 3.0m">列车头 · 3.0m</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/world/train_panto.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="受电弓 · 1.1m" data-en="Pantograph · 1.1m">受电弓 · 1.1m</figcaption></figure>
+          </div>
+        </section>
+
+        <section class="tsec">
+          <h3 data-zh="纸偶" data-en="Paper rig">纸偶</h3>
+
+          <p class="kw"><span data-zh="零件" data-en="Parts">零件</span><span class="kw-sub" data-zh="浪人 · 9 件" data-en="Ronin · 9 parts">浪人 · 9 件</span></p>
+          <div class="agrid">
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_leg.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="腿 ×2 · z±0.01" data-en="Legs ×2 · z±0.01">腿 ×2 · z±0.01</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_arm_far.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="远臂 · z0" data-en="Far arm · z0">远臂 · z0</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_hakama.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="袴 · z+0.02" data-en="Hakama · z+0.02">袴 · z+0.02</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_torso.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="躯干 · z+0.03" data-en="Torso · z+0.03">躯干 · z+0.03</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_head.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="头 · z0" data-en="Head · z0">头 · z0</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_hat.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="斗笠 · z+0.03" data-en="Hat · z+0.03">斗笠 · z+0.03</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_arm_near.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="近臂 · z+0.055" data-en="Near arm · z+0.055">近臂 · z+0.055</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_obi.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="腰带 · z+0.04" data-en="Obi · z+0.04">腰带 · z+0.04</figcaption></figure>
+            <figure class="acell"><img src="../img/works/gui-qiao/tech/ronin/part_sword.svg" alt="" loading="lazy"><figcaption class="mono" data-zh="竹剑 · z+0.045" data-en="Sword · z+0.045">竹剑 · z+0.045</figcaption></figure>
+          </div>
+
+          <p class="kw"><span data-zh="动画" data-en="Motion">动画</span><span class="kw-sub" data-zh="行走 · 翻面 · 中段構え" data-en="Walk · Flip · Chūdan">行走 · 翻面 · 中段構え</span></p>
+          <div class="demo-wrap" id="rigwrap" data-fit="740">
+            <div class="rig-stage fit-in" id="rigstage" data-h="450">
+              <b class="sky"></b>
+              <div class="band"></div>
+              <div class="g-line"></div>
+              <div class="g-dash" id="gDash"></div>
+              <span class="chshadow"></span>
+              <div class="body0" id="body0"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="detail-tech">
+        <div class="chips">
+          <span class="chip mono">Godot 4</span>
+          <span class="chip mono">SVG 美术</span>
+          <span class="chip mono" data-zh="纸偶程序动画" data-en="Procedural paper rig">纸偶程序动画</span>
+          <span class="chip mono">AI 生成管线</span>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="lightbox" class="lightbox">
+      <img alt="">
+      <button class="lightbox-close mono" type="button" data-i18n="lightbox.close">关闭 ✕</button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner mono">
+      <span data-i18n="footer.rights">© 2026 李璟涵 · B站 @李子最帅哒</span>
+      <a class="footer-link" href="https://github.com/uesrlizi" target="_blank" rel="noopener">GitHub @uesrlizi</a>
+    </div>
+  </footer>
+
+  <script src="../js/i18n.js?v=7"></script>
+  <script>
+    'use strict';
+    const R = '../img/works/gui-qiao/tech/ronin/';
+
+    /* ---------- 双语：data-zh / data-en ---------- */
+    function applyLang() {
+      const en = i18n.lang === 'en';
+      document.querySelectorAll('[data-zh]').forEach(el => {
+        el.textContent = (en && el.dataset.en) ? el.dataset.en : el.dataset.zh;
+      });
+      document.title = '归鞘 · ' + i18n.t('site.name');
+    }
+
+    /* ---------- 返回目标与强调色：referrer 路由，同 render.js 的规则 ---------- */
+    const ROUTE = { 'ta.html': 'teal', 'program.html': 'amber', 'ai-art.html': 'violet', 'art.html': 'rust' };
+    function route() {
+      try {
+        const from = new URL(document.referrer).pathname.split('/').pop();
+        if (ROUTE[from]) return from;
+      } catch (e) { /* referrer 不可用 */ }
+      return null;
+    }
+    function applyRoute() {
+      const from = route();
+      document.body.dataset.accent = from ? ROUTE[from] : 'violet'; // 无来路回落首标签「AI场景美术」= violet
+      const back = document.querySelector('.back-top');
+      if (back) back.href = from || 'ai-art.html';
+    }
+
+    /* ---------- 灯箱 ---------- */
+    function bindLightbox() {
+      const dlg = document.getElementById('lightbox');
+      const big = dlg.querySelector('img');
+      document.querySelectorAll('.gallery img, .fig img').forEach(img => {
+        img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
+      });
+      dlg.querySelector('.lightbox-close').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    }
+
+    /* ---------- 纸偶动态演示：行走 → 中段構え → 翻面折返 ----------
+       装配账 = scenes/player.tscn：Sprite3D centered（400px 画布中心=节点原点），pixel_size 0.0042
+       → 画布 1.68m=252px；刀 pixel_size 0.0058 → 2.32m=348px。层叠用 tscn 世界 z 真值
+       （LegFar −0.01 / ArmFar·Head 0 / LegNear +0.01 / Hakama +0.02 / Torso·Hat +0.03 /
+       Obi +0.04 / Sword 0.055−0.01 / ArmNear +0.055，平局按树序），modulate 压暗照搬 tscn。
+       运动账 = scripts/rig.gd _process + actor.gd 行走通道：相位 9.2rad/s（moving>0.01 才推进）、
+       moving 升 6/s 降 8/s（move_toward）、腿摆 ±0.44/0.36、stance 0.12、bob 0.03、前倾 −0.055、
+       摆臂 0.30/0.08、携刀臂 0.12 / 刀 −2.56、笠/带/袴滞后 0.7/0.4/0.5、呼吸 2.1Hz±0.006、
+       翻面 0.06s SINE-IN 压扁→0.07s SINE-OUT 展开（半程回调换向，与移动解耦）；
+       中段構え = set_combat：combat −0.35 回拉 0.16s → 抡到 1.0 并行刀过顶 −TAU 0.26s，
+       收刀单拍 +TAU 0.55s（±TAU 归一=spin 偏移回零，渲染同角）；
+       步速 = actor.gd WALK_SPEED 4.5m/s → 地面 675px/s 倒滚。 */
+    function initRig() {
+      const stage = document.getElementById('rigstage');
+      const body = document.getElementById('body0');
+      const dash = document.getElementById('gDash');
+      const K = 150, HW = 126;                    // K px/m；零件画布半宽 1.68m/2
+      const SW = Math.round(2.32 * K);            // 刀画布 2.32m（400px × pixel_size 0.0058）
+      const ARM_Y = -1.08 * K;                    // 近臂画布中心（tscn y=1.08）
+      const SW_OX = 0.33 * K, SW_OY = 0.22 * K;   // 刀在臂局部系里的偏移（tscn Sword (0.33,−0.22)：
+                                                  // godot −y=朝脚 → css +y；剑心落腰际 0.86m=拳落脐前）
+      const RAD = Math.PI / 180, TAU = Math.PI * 2;
+      const lerp = (x, y, k) => x + (y - x) * k;
+
+      // 部件挂载：按 tscn 树序建 DOM（z 平局=树序），z-index=tscn 世界 z 真值
+      function part(name, y, z, dim) {
+        const img = new Image(252, 252);
+        img.src = R + name;
+        img.alt = '';
+        img.style.left = -HW + 'px';
+        img.style.top = (-y * K - HW) + 'px';
+        img.style.zIndex = z;
+        if (dim) img.style.filter = 'brightness(' + dim + ') drop-shadow(0 4px 6px rgba(60,58,50,0.18))';
+        body.appendChild(img);
+        return img;
+      }
+      const legFar  = part('part_leg.svg', 0.63, 10, 0.85);    // z−0.01，modulate (0.82,0.82,0.9)
+      const legNear = part('part_leg.svg', 0.63, 30);          // z+0.01
+      const hakama  = part('part_hakama.svg', 0.82, 40);       // z+0.02
+      const torso   = part('part_torso.svg', 1.08, 50);        // z+0.03
+      const obi     = part('part_obi.svg', 0.82, 60);          // z+0.04
+      const armFar  = part('part_arm_far.svg', 1.08, 20, 0.9); // z0，modulate (0.88,0.88,0.94)
+      const head    = part('part_head.svg', 1.34, 20);         // z0（树序在 ArmFar 后）
+      const hat     = part('part_hat.svg', 1.45, 50);          // z+0.03（树序在 Torso 后=笠压胸）
+      const armNear = part('part_arm_near.svg', 1.08, 75);     // z+0.055 最前
+      const sword = new Image(SW, SW);
+      sword.src = R + 'part_sword.svg';
+      sword.alt = '';
+      sword.style.zIndex = 65;                                 // 0.055−0.01=0.045（手压柄）
+      body.appendChild(sword);
+
+      // 演出编排（全部走游戏真实入口）：walk_to 右 → cancel_walk 收步 → set_combat(1) 中段
+      // → set_combat(0) 收刀 → walk_to 左（set_facing −1）→ 收步 → set_facing +1（过零接首段循环）
+      const CYC = 11.9;
+      const WALKS = [[0, 3], [7, 10], [10.9, 11.9]];   // walk_to 窗（末段过零接首段=不断步行）
+      const FLIPS = [[7.0, -1], [10.9, 1]];            // set_facing 时刻
+      const FLIP_HALF = 0.06;
+      const CHUDAN_T = 4.0, CHUDAN_OUT_T = 5.9, CHUDAN_OUT_DUR = 0.55;
+      const RAMP_UP = 6.0, RAMP_DOWN = 8.0;            // actor.gd move_toward 速率
+      const SPEED = 4.5 * K;                           // actor.gd WALK_SPEED
+      const sineIn = u => 1 - Math.cos(u * Math.PI / 2);
+      const sineOut = u => Math.sin(u * Math.PI / 2);
+      const sineIO = u => 0.5 - 0.5 * Math.cos(u * Math.PI);
+      const walkTgt = ph => WALKS.some(([a, b]) => ph >= a && ph < b) ? 1 : 0;
+      const velDir = ph => (ph >= FLIPS[0][0] && ph < FLIPS[1][0]) ? -1 : 1;  // 换向与 set_facing 同帧
+      const facingAt = ph => (ph >= FLIPS[0][0] + FLIP_HALF && ph < FLIPS[1][0] + FLIP_HALF) ? -1 : 1;
+      function flipAt(ph) {   // 压扁 0.06s（tween 从当前朝向值起插，过零换扁）→ 展开 0.07s
+        for (const [tf, d] of FLIPS) {
+          const lt = ph - tf;
+          if (lt >= 0 && lt < FLIP_HALF) return { x: -d + (0.1 + d) * sineIn(lt / FLIP_HALF), f: -d };
+          if (lt >= FLIP_HALF && lt < FLIP_HALF + 0.07) {
+            return { x: d * (0.1 + 0.9 * sineOut((lt - FLIP_HALF) / 0.07)), f: d };
+          }
+        }
+        return null;
+      }
+      function combatAt(ph) {  // set_combat 真值时序（SINE-IN 主弧 + 线性过顶自旋同向叠加）
+        const li = ph - CHUDAN_T, lo = ph - CHUDAN_OUT_T;
+        if (lo >= CHUDAN_OUT_DUR) return { c: 0, spin: 0 };
+        if (lo >= 0) return { c: 1 - sineIO(lo / CHUDAN_OUT_DUR), spin: TAU * (lo / CHUDAN_OUT_DUR) };
+        if (li >= 0.42) return { c: 1, spin: 0 };
+        if (li >= 0.16) { const u = (li - 0.16) / 0.26; return { c: -0.35 + 1.35 * sineIn(u), spin: -TAU * u }; }
+        if (li >= 0) return { c: -0.35 * sineIn(li / 0.16), spin: 0 };
+        return { c: 0, spin: 0 };
+      }
+
+      let m = 0, phase = 0, scrollX = 0, clock = 0, last = 0, raf = false, visible = false;
+      function update(t, dt) {
+        const ph = t % CYC;
+        m += Math.max(-RAMP_DOWN * dt, Math.min(RAMP_UP * dt, walkTgt(ph) - m));  // move_toward
+        if (m > 0.01) phase += dt * 9.2;
+        const swing = Math.sin(phase);
+        const breath = Math.sin(clock * 2.1);
+        const { c, spin } = combatAt(ph);
+        const stance = 0.12 * (1 - m);
+
+        legFar.style.transform = 'rotate(' + ((swing * 0.44 * m - stance) / RAD).toFixed(3) + 'deg)';
+        legNear.style.transform = 'rotate(' + ((stance - swing * 0.36 * m) / RAD).toFixed(3) + 'deg)';
+        armFar.style.transform = 'rotate(' + (-lerp(swing * 0.30 * m - breath * 0.02 * (1 - m),
+          0.10 - swing * 0.03 * m, c) / RAD).toFixed(3) + 'deg)';
+        armNear.style.transform = 'rotate(' + (-lerp(0.12 + swing * 0.08 * m +
+          Math.sin(clock * 2.1 + 1.3) * 0.015 * (1 - m), 0.15 - swing * 0.05 * m, c) / RAD).toFixed(3) + 'deg)';
+        hat.style.transform = 'rotate(' + ((Math.sin(phase - 0.7) * 0.07 * m +
+          Math.sin(clock * 0.8) * 0.02 * (1 - m)) / RAD).toFixed(3) + 'deg)';
+        obi.style.transform = 'rotate(' + (Math.sin(phase - 0.4) * 0.05 * m / RAD).toFixed(3) + 'deg)';
+        hakama.style.transform = 'rotate(' + (Math.sin(phase - 0.5) * 0.04 * m / RAD).toFixed(3) + 'deg)';
+
+        // 刀=臂子节点（tscn 父子）：位置随臂转，自身角=lerp(携刀,中段,combat)+spin；刃向只看臂+刀之和
+        const a = -lerp(0.12 + swing * 0.08 * m + Math.sin(clock * 2.1 + 1.3) * 0.015 * (1 - m),
+          0.15 - swing * 0.05 * m, c);
+        const phi = -lerp(-2.56 + swing * 0.03 * m, 0.18 + swing * 0.05 * m + breath * 0.012, c) - spin;
+        const cx = Math.cos(a) * SW_OX - Math.sin(a) * SW_OY;
+        const cy = Math.sin(a) * SW_OX + Math.cos(a) * SW_OY;
+        sword.style.left = (cx - SW / 2) + 'px';
+        sword.style.top = (ARM_Y + cy - SW / 2) + 'px';
+        sword.style.transform = 'rotate(' + ((a + phi) / RAD).toFixed(3) + 'deg)';
+
+        // 整体 = Godot TRSm 同序（translate·rotate·scale）：翻面/呼吸在缩放层，不镜像前倾角
+        const fl = flipAt(ph);
+        const sx = fl ? fl.x : facingAt(ph);
+        body.style.transform = 'translateY(' + (-Math.abs(swing) * 0.03 * K * m).toFixed(2) + 'px) rotate(' +
+          (0.055 * m / RAD).toFixed(3) + 'deg) scaleX(' + sx.toFixed(3) + ') scaleY(' +
+          (1 + breath * 0.006).toFixed(4) + ')';
+
+        scrollX = (scrollX - SPEED * velDir(ph) * m * dt) % 168;
+        dash.style.backgroundPositionX = scrollX.toFixed(1) + 'px';
+      }
+
+      function loop(nowMs) {
+        if (!visible) { raf = false; return; }
+        const dt = (nowMs - last) / 1000;   // 原始 delta，同 Godot _process（后台回来大步进照走）
+        last = nowMs; clock += dt;
+        update(clock, dt);
+        requestAnimationFrame(loop);
+      }
+      update(0, 0);   // 静态首帧（含 reduced-motion）
+      window.addEventListener('resize', fitAll);
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting;
+        if (visible && !raf && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          raf = true; last = performance.now(); requestAnimationFrame(loop);
+        }
+      })).observe(stage);
+    }
+
+    function fitAll() {
+      document.querySelectorAll('[data-fit]').forEach(wrap => {
+        const st = wrap.querySelector('.fit-in');
+        if (!st) return;
+        const base = parseFloat(wrap.dataset.fit);
+        const k = Math.min(1, wrap.clientWidth / base);
+        st.style.transform = 'scale(' + k + ')';
+        wrap.style.height = (parseFloat(st.dataset.h) * k) + 'px';
+      });
+    }
+
+    /* ---------- 启动 ---------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      i18n.init();
+      applyRoute();
+      applyLang();
+      bindLightbox();
+      fitAll();
+      initRig();
+      window.addEventListener('langchange', applyLang);
+    });
+  </script>
+</body>
+</html>
